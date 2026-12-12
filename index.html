@@ -107,68 +107,32 @@
             Chào bạn học sinh lớp 12! Năm cuối cấp với nhiều áp lực học tập và định hướng tương lai là lúc vai trò, sự chủ động và trách nhiệm của bạn trong gia đình trở nên ý nghĩa hơn bao giờ hết. Hãy tự đánh giá trung thực qua <strong class="text-stone-800">9 tiêu chí chuẩn SGK</strong>, trải nghiệm mô phỏng cân bằng chi tiêu và lưu minh chứng thực tế nhé.
           </p>
 
-          <!-- Dải hình ảnh minh họa phong cách SGK (3 hình tròn ấm áp) -->
+          <!-- Dải 3 hình ảnh minh họa đầu trang (tự động nhận link từ CUSTOM_IMAGES.hero1 / hero2 / hero3) -->
           <div class="pt-1 grid grid-cols-1 sm:grid-cols-3 gap-2.5 sm:gap-3">
-            <!-- Minh họa 1: Chăm sóc người thân -->
+            <!-- Minh họa 1 -->
             <div class="bg-white/95 rounded-2xl p-2.5 border border-orange-200/80 shadow-xs flex items-center gap-2.5">
-              <div class="w-12 h-12 rounded-full overflow-hidden border-2 border-sky-200 shrink-0 bg-sky-50">
-                <svg viewBox="0 0 120 120" class="w-full h-full" role="img" aria-label="Chăm sóc người thân trong gia đình">
-                  <rect width="120" height="120" fill="#E0F2FE" />
-                  <circle cx="95" cy="24" r="10" fill="#FFFBEB" opacity="0.9" />
-                  <rect x="14" y="64" width="68" height="34" rx="6" fill="#6EE7B7" />
-                  <rect x="20" y="56" width="22" height="10" rx="4" fill="#FDE68A" />
-                  <circle cx="38" cy="44" r="9" fill="#FDBA74" />
-                  <path d="M29 42c0-7 18-7 18 0" fill="#E5E7EB" />
-                  <path d="M24 64h46v18H24z" fill="#7DD3FC" />
-                  <circle cx="72" cy="40" r="9" fill="#FDBA74" />
-                  <path d="M63 38c1-7 17-7 17 0" fill="#374151" />
-                  <path d="M60 51h24v26H60z" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5" />
-                  <path d="M58 55L46 50" stroke="#EA580C" stroke-width="3" stroke-linecap="round" />
-                </svg>
-              </div>
-              <div>
+              <div id="hero-media-1" class="w-14 h-14 rounded-xl overflow-hidden border border-sky-200 shrink-0 bg-sky-50 flex items-center justify-center"></div>
+              <div class="min-w-0">
                 <p class="text-xs font-extrabold text-stone-800 leading-tight">Chăm sóc chu đáo</p>
-                <p class="text-[11px] text-stone-500">Yêu thương ông bà, cha mẹ</p>
+                <p class="text-[11px] text-stone-500 truncate">Yêu thương ông bà, cha mẹ</p>
               </div>
             </div>
 
-            <!-- Minh họa 2: Tổ chức cuộc sống gia đình -->
+            <!-- Minh họa 2 -->
             <div class="bg-white/95 rounded-2xl p-2.5 border border-orange-200/80 shadow-xs flex items-center gap-2.5">
-              <div class="w-12 h-12 rounded-full overflow-hidden border-2 border-amber-200 shrink-0 bg-amber-50">
-                <svg viewBox="0 0 120 120" class="w-full h-full" role="img" aria-label="Tổ chức và dọn dẹp cuộc sống gia đình">
-                  <rect width="120" height="120" fill="#FFEDD5" />
-                  <rect x="12" y="18" width="24" height="52" rx="3" fill="#D97706" opacity="0.85" />
-                  <rect x="46" y="20" width="28" height="36" rx="4" fill="#BAE6FD" stroke="#FFFFFF" stroke-width="2" />
-                  <rect x="34" y="64" width="52" height="18" rx="6" fill="#F9A8D4" />
-                  <circle cx="28" cy="48" r="7" fill="#FDBA74" />
-                  <path d="M21 56h14v24H21z" fill="#F472B6" />
-                  <circle cx="92" cy="46" r="7" fill="#FDBA74" />
-                  <path d="M85 54h14v26H85z" fill="#FACC15" />
-                  <ellipse cx="94" cy="52" rx="6" ry="4" fill="#22C55E" />
-                </svg>
-              </div>
-              <div>
+              <div id="hero-media-2" class="w-14 h-14 rounded-xl overflow-hidden border border-amber-200 shrink-0 bg-amber-50 flex items-center justify-center"></div>
+              <div class="min-w-0">
                 <p class="text-xs font-extrabold text-stone-800 leading-tight">Tổ chức gia đình</p>
-                <p class="text-[11px] text-stone-500">Chủ động chia sẻ việc nhà</p>
+                <p class="text-[11px] text-stone-500 truncate">Chủ động chia sẻ việc nhà</p>
               </div>
             </div>
 
-            <!-- Minh họa 3: Cân đối chi tiêu -->
+            <!-- Minh họa 3 -->
             <div class="bg-white/95 rounded-2xl p-2.5 border border-orange-200/80 shadow-xs flex items-center gap-2.5">
-              <div class="w-12 h-12 rounded-full overflow-hidden border-2 border-teal-200 shrink-0 bg-teal-50">
-                <svg viewBox="0 0 120 120" class="w-full h-full" role="img" aria-label="Ghi chép và lập kế hoạch chi phí sinh hoạt">
-                  <rect width="120" height="120" fill="#FEF9C3" />
-                  <polygon points="28,74 84,56 96,94 38,104" fill="#FFFFFF" stroke="#94A3B8" stroke-width="2" />
-                  <line x1="42" y1="78" x2="78" y2="68" stroke="#94A3B8" stroke-width="2" />
-                  <line x1="45" y1="87" x2="82" y2="77" stroke="#94A3B8" stroke-width="2" />
-                  <circle cx="58" cy="42" r="9" fill="#FDBA74" />
-                  <path d="M48 52h22v22H48z" fill="#F87171" />
-                  <path d="M52 72L42 82" stroke="#2563EB" stroke-width="4" stroke-linecap="round" />
-                </svg>
-              </div>
-              <div>
+              <div id="hero-media-3" class="w-14 h-14 rounded-xl overflow-hidden border border-teal-200 shrink-0 bg-teal-50 flex items-center justify-center"></div>
+              <div class="min-w-0">
                 <p class="text-xs font-extrabold text-stone-800 leading-tight">Cân đối chi tiêu</p>
-                <p class="text-[11px] text-stone-500">Phù hợp thu nhập & lối sống</p>
+                <p class="text-[11px] text-stone-500 truncate">Phù hợp thu nhập & lối sống</p>
               </div>
             </div>
           </div>
@@ -258,21 +222,9 @@
     <!-- PHẦN 3: MÔ PHỎNG CÂN BẰNG THU NHẬP - CHI TIÊU - LỐI SỐNG (TIÊU CHÍ 4 & 8) -->
     <section id="section-simulator" class="bg-white rounded-3xl border-2 border-teal-200/80 shadow-sm p-5 sm:p-8 print-shadow-none print-break-inside-avoid">
       <div class="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-4 pb-6 border-b border-stone-200/70">
-        <div class="flex items-start gap-4 max-w-2xl">
-          <!-- Minh họa SGK: Lập kế hoạch chi phí sinh hoạt -->
-          <div class="hidden sm:block w-20 h-20 rounded-2xl overflow-hidden border-2 border-teal-200 bg-sky-50 shrink-0 shadow-xs">
-            <svg viewBox="0 0 140 140" class="w-full h-full" role="img" aria-label="Minh họa lập kế hoạch chi phí sinh hoạt gia đình">
-              <rect width="140" height="140" fill="#E0F2FE" />
-              <circle cx="70" cy="70" r="54" fill="#FEF9C3" stroke="#FFFFFF" stroke-width="4" />
-              <polygon points="32,84 94,64 108,106 44,118" fill="#FFFFFF" stroke="#64748B" stroke-width="2.5" />
-              <line x1="48" y1="88" x2="88" y2="76" stroke="#94A3B8" stroke-width="2.5" />
-              <line x1="51" y1="98" x2="92" y2="86" stroke="#94A3B8" stroke-width="2.5" />
-              <circle cx="66" cy="46" r="11" fill="#FDBA74" />
-              <path d="M66 34c-8 0-12 6-12 11 5-2 10-2 15 1 3-3 5-7-3-12z" fill="#334155" />
-              <path d="M54 58h26v26H54z" fill="#EF4444" />
-              <path d="M58 80L43 95" stroke="#2563EB" stroke-width="4.5" stroke-linecap="round" />
-            </svg>
-          </div>
+        <div class="flex flex-col sm:flex-row sm:items-start gap-4 max-w-2xl">
+          <!-- Minh họa phần Mô phỏng chi tiêu (tự động nhận link từ CUSTOM_IMAGES.simulator) -->
+          <div id="simulator-media-slot" class="w-full sm:w-44 shrink-0"></div>
           <div class="space-y-1.5">
             <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-bold bg-teal-100 text-teal-800">
               <span>⚖️</span> Phần 2 • Mô phỏng tương tác (Tiêu chí 4 & 8)
@@ -396,22 +348,9 @@
     <!-- PHẦN 4: TỔNG KẾT & NỘP BÀI -->
     <section id="section-summary" class="bg-white rounded-3xl border-2 border-orange-200/90 shadow-sm p-5 sm:p-8 print-shadow-none">
       <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 pb-6 border-b border-stone-200/80">
-        <div class="flex items-center gap-4">
-          <!-- Minh họa SGK: Tổ ấm gia đình gắn kết -->
-          <div class="hidden sm:block w-16 h-16 rounded-2xl overflow-hidden border-2 border-orange-200 bg-orange-50 shrink-0 shadow-xs">
-            <svg viewBox="0 0 120 120" class="w-full h-full" role="img" aria-label="Minh họa tổ ấm gia đình gắn kết">
-              <rect width="120" height="120" fill="#FFEDD5" />
-              <rect x="14" y="20" width="22" height="50" rx="3" fill="#B45309" opacity="0.85" />
-              <rect x="44" y="22" width="26" height="34" rx="4" fill="#BAE6FD" stroke="#FFFFFF" stroke-width="2" />
-              <rect x="34" y="66" width="54" height="18" rx="6" fill="#F9A8D4" />
-              <circle cx="28" cy="50" r="7" fill="#FDBA74" />
-              <path d="M21 58h14v24H21z" fill="#EC4899" />
-              <circle cx="61" cy="56" r="6.5" fill="#FDBA74" />
-              <path d="M54 63h14v21H54z" fill="#10B981" />
-              <circle cx="92" cy="48" r="7" fill="#FDBA74" />
-              <path d="M85 56h14v26H85z" fill="#EAB308" />
-            </svg>
-          </div>
+        <div class="flex flex-col sm:flex-row sm:items-center gap-4">
+          <!-- Minh họa phần Tổng kết (tự động nhận link từ CUSTOM_IMAGES.summary) -->
+          <div id="summary-media-slot" class="w-full sm:w-40 shrink-0"></div>
           <div>
             <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-orange-100 text-orange-800 mb-2">
               <span>🏆</span> Tổng kết đánh giá cuối chủ đề
@@ -507,10 +446,37 @@
 
   <script>
     /**
+     * =========================================================================
+     * KHỐI CẤU HÌNH LINK HÌNH ẢNH TÙY CHỈNH (CUSTOM_IMAGES)
+     * - Dán link ảnh trực tiếp vào giữa dấu nháy đơn '' của từng khóa.
+     * - Nếu để trống '', hệ thống tự động hiển thị hình minh họa SVG phong cách SGK.
+     * =========================================================================
+     */
+    const CUSTOM_IMAGES = {
+      // Các khóa bổ sung cho phần đầu, mô phỏng chi tiêu và tổng kết
+      hero1: '',
+      hero2: '',
+      hero3: '',
+      simulator: '',
+      summary: '',
+
+      // 9 khóa tương ứng 9 tiêu chí (từ 1 đến 9)
+      1: '',
+      2: '',
+      3: '',
+      4: '',
+      5: '',
+      6: '',
+      7: '',
+      8: '',
+      9: ''
+    };
+
+    /**
      * Đường dẫn Google Form của giáo viên đã được cấu hình sẵn
      */
     const TEACHER_GOOGLE_FORM_URL = 'https://docs.google.com/forms/d/e/1FAIpQLSdQgZBPJz1viRZbG-HkeyPp5sDJTiboi_BrLdQiNPuHHm8Z6w/viewform?usp=header';
-    const STORAGE_KEY = 'hdtn12_family_eval_v3';
+    const STORAGE_KEY = 'hdtn12_family_eval_v4';
 
     /**
      * Dữ liệu 9 tiêu chí chuẩn theo SGK Hoạt động trải nghiệm, hướng nghiệp Lớp 12
@@ -725,13 +691,12 @@
     }
 
     /**
-     * Sinh hình minh họa phong cách SGK cho từng thẻ tiêu chí
+     * Sinh hình SVG mặc định phong cách SGK theo loại cảnh
      */
-    function getCriterionIllustrationHtml(sceneType, captionText) {
-      let svg = '';
+    function getDefaultSvgHtml(sceneType, captionText, extraClass = 'w-20 h-16 rounded-xl shrink-0') {
       if (sceneType === 'care_grandma') {
-        svg = `
-          <svg viewBox="0 0 110 86" class="w-20 h-16 rounded-xl shrink-0 border border-sky-200 bg-sky-50" role="img" aria-label="${escapeHtml(captionText)}">
+        return `
+          <svg viewBox="0 0 110 86" class="${extraClass} border border-sky-200 bg-sky-50" role="img" aria-label="${escapeHtml(captionText)}">
             <rect width="110" height="86" fill="#E0F2FE" />
             <circle cx="88" cy="18" r="8" fill="#FFFBEB" opacity="0.9" />
             <rect x="10" y="48" width="60" height="28" rx="5" fill="#6EE7B7" />
@@ -745,9 +710,11 @@
             <path d="M52 42L42 38" stroke="#EA580C" stroke-width="2.5" stroke-linecap="round" />
           </svg>
         `;
-      } else if (sceneType === 'budget_desk') {
-        svg = `
-          <svg viewBox="0 0 110 86" class="w-20 h-16 rounded-xl shrink-0 border border-amber-200 bg-amber-50" role="img" aria-label="${escapeHtml(captionText)}">
+      }
+
+      if (sceneType === 'budget_desk') {
+        return `
+          <svg viewBox="0 0 110 86" class="${extraClass} border border-amber-200 bg-amber-50" role="img" aria-label="${escapeHtml(captionText)}">
             <rect width="110" height="86" fill="#FEF9C3" />
             <polygon points="24,52 74,38 84,70 32,78" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1.8" />
             <line x1="36" y1="56" x2="68" y2="47" stroke="#94A3B8" stroke-width="1.8" />
@@ -757,28 +724,113 @@
             <path d="M46 52L37 61" stroke="#2563EB" stroke-width="3.5" stroke-linecap="round" />
           </svg>
         `;
-      } else {
-        svg = `
-          <svg viewBox="0 0 110 86" class="w-20 h-16 rounded-xl shrink-0 border border-orange-200 bg-orange-50" role="img" aria-label="${escapeHtml(captionText)}">
-            <rect width="110" height="86" fill="#FFEDD5" />
-            <rect x="10" y="12" width="20" height="44" rx="2.5" fill="#D97706" opacity="0.85" />
-            <rect x="40" y="14" width="24" height="30" rx="3" fill="#BAE6FD" stroke="#FFFFFF" stroke-width="1.8" />
-            <rect x="28" y="50" width="46" height="15" rx="5" fill="#F9A8D4" />
-            <circle cx="24" cy="36" r="6" fill="#FDBA74" />
-            <path d="M18 43h12v20H18z" fill="#F472B6" />
-            <circle cx="82" cy="34" r="6" fill="#FDBA74" />
-            <path d="M76 41h12v22H76z" fill="#FACC15" />
-            <ellipse cx="84" cy="39" rx="5" ry="3.5" fill="#22C55E" />
-          </svg>
+      }
+
+      return `
+        <svg viewBox="0 0 110 86" class="${extraClass} border border-orange-200 bg-orange-50" role="img" aria-label="${escapeHtml(captionText)}">
+          <rect width="110" height="86" fill="#FFEDD5" />
+          <rect x="10" y="12" width="20" height="44" rx="2.5" fill="#D97706" opacity="0.85" />
+          <rect x="40" y="14" width="24" height="30" rx="3" fill="#BAE6FD" stroke="#FFFFFF" stroke-width="1.8" />
+          <rect x="28" y="50" width="46" height="15" rx="5" fill="#F9A8D4" />
+          <circle cx="24" cy="36" r="6" fill="#FDBA74" />
+          <path d="M18 43h12v20H18z" fill="#F472B6" />
+          <circle cx="82" cy="34" r="6" fill="#FDBA74" />
+          <path d="M76 41h12v22H76z" fill="#FACC15" />
+          <ellipse cx="84" cy="39" rx="5" ry="3.5" fill="#22C55E" />
+        </svg>
+      `;
+    }
+
+    /**
+     * Render hình minh họa cho các khu vực bổ sung ('hero1', 'hero2', 'hero3', 'simulator', 'summary')
+     */
+    function renderSupplementalMedia() {
+      const heroConfigs = [
+        { key: 'hero1', elId: 'hero-media-1', sceneType: 'care_grandma', caption: 'Chăm sóc chu đáo' },
+        { key: 'hero2', elId: 'hero-media-2', sceneType: 'family_room', caption: 'Tổ chức gia đình' },
+        { key: 'hero3', elId: 'hero-media-3', sceneType: 'budget_desk', caption: 'Cân đối chi tiêu' }
+      ];
+
+      heroConfigs.forEach((cfg) => {
+        const el = document.getElementById(cfg.elId);
+        if (!el) return;
+        const url = (CUSTOM_IMAGES[cfg.key] || '').trim();
+        if (url) {
+          el.innerHTML = `<img src="${escapeHtml(url)}" alt="${escapeHtml(cfg.caption)}" loading="lazy" class="w-full h-full object-cover" />`;
+        } else {
+          el.innerHTML = getDefaultSvgHtml(cfg.sceneType, cfg.caption, 'w-full h-full');
+        }
+      });
+
+      const simSlot = document.getElementById('simulator-media-slot');
+      if (simSlot) {
+        const simUrl = (CUSTOM_IMAGES.simulator || '').trim();
+        if (simUrl) {
+          simSlot.innerHTML = `
+            <div class="aspect-video w-full h-44 sm:h-48 overflow-hidden rounded-xl border border-teal-200 bg-teal-50">
+              <img src="${escapeHtml(simUrl)}" alt="Mô phỏng cân bằng thu nhập - chi tiêu - lối sống" loading="lazy" class="aspect-video w-full h-44 sm:h-48 object-cover rounded-xl" />
+            </div>
+          `;
+        } else {
+          simSlot.innerHTML = `
+            <div class="flex items-center gap-3 p-2.5 rounded-xl bg-teal-50/80 border border-teal-200/80">
+              ${getDefaultSvgHtml('budget_desk', 'Mô phỏng cân bằng chi tiêu', 'w-20 h-16 rounded-xl shrink-0')}
+              <span class="text-xs font-semibold text-teal-900 leading-snug">Minh họa SGK: Lập kế hoạch chi phí</span>
+            </div>
+          `;
+        }
+      }
+
+      const summarySlot = document.getElementById('summary-media-slot');
+      if (summarySlot) {
+        const sumUrl = (CUSTOM_IMAGES.summary || '').trim();
+        if (sumUrl) {
+          summarySlot.innerHTML = `
+            <div class="aspect-video w-full h-44 sm:h-48 overflow-hidden rounded-xl border border-orange-200 bg-orange-50">
+              <img src="${escapeHtml(sumUrl)}" alt="Tổng kết đánh giá cuối chủ đề" loading="lazy" class="aspect-video w-full h-44 sm:h-48 object-cover rounded-xl" />
+            </div>
+          `;
+        } else {
+          summarySlot.innerHTML = `
+            <div class="flex items-center gap-3 p-2.5 rounded-xl bg-orange-50/80 border border-orange-200/80">
+              ${getDefaultSvgHtml('family_room', 'Tổng kết đánh giá cuối chủ đề', 'w-20 h-16 rounded-xl shrink-0')}
+              <span class="text-xs font-semibold text-orange-950 leading-snug">Minh họa SGK: Tổ ấm gắn kết</span>
+            </div>
+          `;
+        }
+      }
+    }
+
+    /**
+     * Sinh khung hình minh họa cho từng thẻ tiêu chí (1 -> 9):
+     * - Có link trong CUSTOM_IMAGES[item.id]: tự động hiển thị ảnh <img> chuẩn 16:9 (aspect-video w-full h-44 sm:h-48 object-cover rounded-xl).
+     * - Để trống '': tự động hiển thị hình minh họa SVG phong cách SGK.
+     */
+    function getCriterionIllustrationHtml(item) {
+      const customUrl = (CUSTOM_IMAGES[item.id] || '').trim();
+      if (customUrl) {
+        return `
+          <div class="rounded-xl overflow-hidden border border-stone-200 bg-stone-50">
+            <img
+              src="${escapeHtml(customUrl)}"
+              alt="${escapeHtml(item.sceneCaption)}"
+              loading="lazy"
+              class="aspect-video w-full h-44 sm:h-48 object-cover rounded-xl"
+            />
+            <div class="px-3 py-2 flex items-center justify-between gap-2">
+              <p class="text-xs font-semibold text-stone-700 leading-snug">${escapeHtml(item.sceneCaption)}</p>
+              <span class="text-[10px] font-bold uppercase tracking-wider text-stone-400 shrink-0">Minh họa</span>
+            </div>
+          </div>
         `;
       }
 
       return `
         <div class="flex items-center gap-3 p-2.5 rounded-xl bg-stone-50/90 border border-stone-200/70">
-          ${svg}
+          ${getDefaultSvgHtml(item.sceneType, item.sceneCaption, 'w-20 h-16 rounded-xl shrink-0')}
           <div class="min-w-0">
             <p class="text-[10px] font-bold uppercase tracking-wider text-stone-400">Hình minh họa SGK</p>
-            <p class="text-xs font-semibold text-stone-700 leading-snug mt-0.5">${escapeHtml(captionText)}</p>
+            <p class="text-xs font-semibold text-stone-700 leading-snug mt-0.5">${escapeHtml(item.sceneCaption)}</p>
           </div>
         </div>
       `;
@@ -828,7 +880,7 @@
               ${escapeHtml(item.text)}
             </h3>
 
-            ${getCriterionIllustrationHtml(item.sceneType, item.sceneCaption)}
+            ${getCriterionIllustrationHtml(item)}
 
             <!-- Hai nút chọn Đạt / Chưa đạt -->
             <div class="grid grid-cols-2 gap-2.5 pt-1">
@@ -926,7 +978,6 @@
      */
     function updateBudgetSimulator() {
       const sim = state.simulator;
-      // Hệ số ảnh hưởng của lối sống tới chi tiêu lối sống
       const modeMultiplier = sim.lifestyleMode === 'frugal' ? 0.8 : sim.lifestyleMode === 'trendy' ? 1.35 : 1.0;
       const adjustedLifestyle = Number((sim.lifestyleSpend * modeMultiplier).toFixed(2));
       const totalExpense = Number((sim.essential + sim.study + adjustedLifestyle).toFixed(2));
@@ -934,7 +985,6 @@
       const expenseRatio = Math.round((totalExpense / sim.income) * 100);
       const savingsRatio = 100 - expenseRatio;
 
-      // Cập nhật text hiển thị
       document.getElementById('val-income').textContent = formatVND(sim.income);
       document.getElementById('val-essential').textContent = formatVND(sim.essential);
       document.getElementById('val-study').textContent = formatVND(sim.study);
@@ -948,7 +998,6 @@
       savingsEl.className = `text-xl sm:text-2xl font-black mt-1 ${savings < 0 ? 'text-rose-700' : 'text-emerald-700'}`;
       document.getElementById('sim-savings-ratio').textContent = savings < 0 ? `Vượt ${Math.abs(savingsRatio)}% thu nhập` : `${savingsRatio}% thu nhập`;
 
-      // Cập nhật biểu đồ thanh
       const base = Math.max(sim.income, totalExpense);
       document.getElementById('bar-essential').style.width = `${Math.round((sim.essential / base) * 100)}%`;
       document.getElementById('bar-study').style.width = `${Math.round((sim.study / base) * 100)}%`;
@@ -958,7 +1007,6 @@
         ? `${expenseRatio}% chi tiêu • ${savingsRatio}% tiết kiệm`
         : `Chi tiêu vượt thu nhập ${Math.abs(savingsRatio)}%`;
 
-      // Cập nhật trạng thái & lời khuyên
       const pill = document.getElementById('balance-status-pill');
       const adviceBox = document.getElementById('sim-advice-box');
       const adviceText = document.getElementById('sim-advice-text');
@@ -980,7 +1028,6 @@
         adviceText.textContent = 'Rất tốt! Cơ cấu chi tiêu phù hợp với thu nhập thực tế và lối sống lành mạnh, đảm bảo cả chi phí ôn thi lớp 12 lẫn quỹ tiết kiệm dự phòng cho gia đình.';
       }
 
-      // Cập nhật nút lối sống đang chọn
       document.querySelectorAll('.lifestyle-btn').forEach((btn) => {
         const active = btn.dataset.lifestyle === sim.lifestyleMode;
         btn.className = active
@@ -1040,16 +1087,13 @@
       const pending = CRITERIA_DATA.length - answered;
       const percent = Math.round((answered / CRITERIA_DATA.length) * 100);
 
-      // Thanh tiến độ header
       document.getElementById('nav-progress-text').textContent = `${answered}/9 tiêu chí`;
       document.getElementById('nav-progress-bar').style.width = `${percent}%`;
 
-      // 3 ô thống kê
       document.getElementById('stat-pass').textContent = passCount;
       document.getElementById('stat-fail').textContent = failCount;
       document.getElementById('stat-pending').textContent = pending;
 
-      // Huy hiệu Mức độ đạt được
       const badge = document.getElementById('final-verdict-badge');
       badge.textContent = verdict;
       if (verdict === 'Đạt') {
@@ -1060,7 +1104,6 @@
         badge.className = 'inline-block px-3.5 py-1 rounded-xl text-lg sm:text-xl bg-stone-100 text-stone-700 mt-1 sm:mt-0';
       }
 
-      // Bản xem trước báo cáo
       document.getElementById('report-preview').textContent = text;
     }
 
@@ -1069,8 +1112,8 @@
      */
     function initApp() {
       loadState();
+      renderSupplementalMedia();
 
-      // Đồng bộ input thông tin học sinh
       const nameInput = document.getElementById('student-name');
       const classInput = document.getElementById('student-class');
       const dateInput = document.getElementById('eval-date');
@@ -1095,7 +1138,6 @@
         updateSummaryAndReport();
       });
 
-      // Sự kiện bộ lọc tiêu chí
       document.querySelectorAll('.filter-btn').forEach((btn) => {
         btn.addEventListener('click', () => {
           state.filter = btn.dataset.filter;
@@ -1109,7 +1151,6 @@
         });
       });
 
-      // Nút Làm mới
       document.getElementById('btn-reset-all').addEventListener('click', () => {
         state.ratings = {};
         state.evidences = {};
@@ -1120,7 +1161,6 @@
         showToast('Đã làm mới toàn bộ lựa chọn đánh giá.', 'info');
       });
 
-      // Thanh trượt mô phỏng chi tiêu
       const simIncome = document.getElementById('sim-income');
       const simEssential = document.getElementById('sim-essential');
       const simStudy = document.getElementById('sim-study');
@@ -1152,7 +1192,6 @@
         });
       });
 
-      // Nút Sao chép báo cáo
       document.getElementById('btn-copy-report').addEventListener('click', () => {
         const { text } = buildReportText();
         if (copyTextSafe(text)) {
@@ -1162,12 +1201,10 @@
         }
       });
 
-      // Nút In phiếu
       document.getElementById('btn-print-report').addEventListener('click', () => {
         window.print();
       });
 
-      // Nút Nộp bài (tự động sao chép kết quả, hiện banner xác nhận & mở Google Form của giáo viên)
       document.getElementById('btn-submit-evaluation').addEventListener('click', () => {
         const { text, answered } = buildReportText();
         if (answered < CRITERIA_DATA.length) {
@@ -1185,7 +1222,6 @@
         window.open(TEACHER_GOOGLE_FORM_URL, '_blank', 'noopener,noreferrer');
       });
 
-      // Render lần đầu
       renderCriteriaCards();
       updateBudgetSimulator();
       updateSummaryAndReport();
