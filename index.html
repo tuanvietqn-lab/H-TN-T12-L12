@@ -444,39 +444,29 @@
   <!-- Toast thông báo nổi (thay thế hoàn toàn alert/confirm) -->
   <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm pointer-events-none no-print"></div>
 
-  <script>
-    /**
-     * =========================================================================
-     * KHỐI CẤU HÌNH LINK HÌNH ẢNH TÙY CHỈNH (CUSTOM_IMAGES)
-     * - Dán link ảnh trực tiếp vào giữa dấu nháy đơn '' của từng khóa.
-     * - Nếu để trống '', hệ thống tự động hiển thị hình minh họa SVG phong cách SGK.
-     * =========================================================================
-     */
-    const CUSTOM_IMAGES = {
-      // Các khóa bổ sung cho phần đầu, mô phỏng chi tiêu và tổng kết
-      hero1: '',
-      hero2: '',
-      hero3: '',
-      simulator: '',
-      summary: '',
-
-      // 9 khóa tương ứng 9 tiêu chí (từ 1 đến 9)
-      1: '1.png',
-      2: '2.png',
-      3: '3.png',
-      4: '4.png',
-      5: '5.png',
-      6: '6.png',
-      7: '7.png',
-      8: '8.png',
-      9: '9.png'
-    };
-
+ <script>
     /**
      * Đường dẫn Google Form của giáo viên đã được cấu hình sẵn
      */
     const TEACHER_GOOGLE_FORM_URL = 'https://docs.google.com/forms/d/e/1FAIpQLSdQgZBPJz1viRZbG-HkeyPp5sDJTiboi_BrLdQiNPuHHm8Z6w/viewform?usp=header';
-    const STORAGE_KEY = 'hdtn12_family_eval_v4';
+    const STORAGE_KEY = 'hdtn12_family_eval_v3';
+
+    /**
+     * KHU VỰC THAY ĐỔI LINK 9 HÌNH ẢNH MINH HỌA (KÍCH THƯỚC CHUẨN 16:9)
+     * Dán link ảnh (từ GitHub raw hoặc đường dẫn ảnh) vào trong dấu nháy ''.
+     * Nếu để trống '', hệ thống sẽ tự động dùng hình vẽ minh họa mặc định.
+     */
+    const CUSTOM_IMAGES = {
+      1: '1.png', // Tiêu chí 1
+      2: '2.png', // Tiêu chí 2
+      3: '3.png', // Tiêu chí 3
+      4: '4.png', // Tiêu chí 4
+      5: '5.png', // Tiêu chí 5
+      6: '6.png', // Tiêu chí 6
+      7: '7.png', // Tiêu chí 7
+      8: '8.png', // Tiêu chí 8
+      9: '9.png'  // Tiêu chí 9
+    };
 
     /**
      * Dữ liệu 9 tiêu chí chuẩn theo SGK Hoạt động trải nghiệm, hướng nghiệp Lớp 12
@@ -582,20 +572,17 @@
       studentClass: '',
       evalDate: new Date().toISOString().split('T')[0],
       filter: 'all',
-      ratings: {},   // { [id]: 'pass' | 'fail' }
-      evidences: {}, // { [id]: string }
+      ratings: {},
+      evidences: {},
       simulator: {
         income: 18,
         essential: 9,
         study: 3,
         lifestyleSpend: 2.5,
-        lifestyleMode: 'balanced' // 'frugal' | 'balanced' | 'trendy'
+        lifestyleMode: 'balanced'
       }
     };
 
-    /**
-     * Tiện ích thoát ký tự HTML an toàn
-     */
     function escapeHtml(str) {
       return String(str || '')
         .replace(/&/g, '&amp;')
@@ -605,17 +592,11 @@
         .replace(/'/g, '&#39;');
     }
 
-    /**
-     * Định dạng số triệu đồng sang tiền VNĐ
-     */
     function formatVND(millions) {
       const vnd = Math.round(Number(millions) * 1000000);
       return vnd.toLocaleString('vi-VN') + ' ₫';
     }
 
-    /**
-     * Hiển thị thông báo nổi (Toast)
-     */
     function showToast(message, type = 'info') {
       const container = document.getElementById('toast-container');
       if (!container) return;
@@ -639,9 +620,6 @@
       }, 3200);
     }
 
-    /**
-     * Sao chép văn bản an toàn trong mọi môi trường (kể cả iframe)
-     */
     function copyTextSafe(text) {
       try {
         const textarea = document.createElement('textarea');
@@ -659,15 +637,10 @@
       }
     }
 
-    /**
-     * Lưu & tải dữ liệu từ localStorage
-     */
     function saveState() {
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      } catch (err) {
-        // Bỏ qua nếu trình duyệt chặn localStorage
-      }
+      } catch (err) {}
     }
 
     function loadState() {
@@ -685,18 +658,32 @@
             state.simulator = { ...state.simulator, ...parsed.simulator };
           }
         }
-      } catch (err) {
-        // Giữ mặc định nếu dữ liệu lưu bị lỗi
-      }
+      } catch (err) {}
     }
 
-    /**
-     * Sinh hình SVG mặc định phong cách SGK theo loại cảnh
-     */
-    function getDefaultSvgHtml(sceneType, captionText, extraClass = 'w-20 h-16 rounded-xl shrink-0') {
-      if (sceneType === 'care_grandma') {
+    function getCriterionIllustrationHtml(criterionId, sceneType, captionText) {
+      const customUrl = (CUSTOM_IMAGES[criterionId] || '').trim();
+      if (customUrl) {
         return `
-          <svg viewBox="0 0 110 86" class="${extraClass} border border-sky-200 bg-sky-50" role="img" aria-label="${escapeHtml(captionText)}">
+          <div class="rounded-xl overflow-hidden border border-stone-200 bg-stone-50">
+            <img
+              src="${escapeHtml(customUrl)}"
+              alt="${escapeHtml(captionText)}"
+              loading="lazy"
+              class="aspect-video w-full h-44 sm:h-48 object-cover block"
+            />
+            <div class="px-3 py-2 bg-stone-50/90 border-t border-stone-200/70 flex items-center justify-between gap-2">
+              <span class="text-xs font-semibold text-stone-700 leading-snug">${escapeHtml(captionText)}</span>
+              <span class="text-[10px] font-bold uppercase tracking-wider text-stone-400 shrink-0">Minh họa</span>
+            </div>
+          </div>
+        `;
+      }
+
+      let svg = '';
+      if (sceneType === 'care_grandma') {
+        svg = `
+          <svg viewBox="0 0 110 86" class="w-20 h-16 rounded-xl shrink-0 border border-sky-200 bg-sky-50" role="img" aria-label="${escapeHtml(captionText)}">
             <rect width="110" height="86" fill="#E0F2FE" />
             <circle cx="88" cy="18" r="8" fill="#FFFBEB" opacity="0.9" />
             <rect x="10" y="48" width="60" height="28" rx="5" fill="#6EE7B7" />
@@ -710,11 +697,9 @@
             <path d="M52 42L42 38" stroke="#EA580C" stroke-width="2.5" stroke-linecap="round" />
           </svg>
         `;
-      }
-
-      if (sceneType === 'budget_desk') {
-        return `
-          <svg viewBox="0 0 110 86" class="${extraClass} border border-amber-200 bg-amber-50" role="img" aria-label="${escapeHtml(captionText)}">
+      } else if (sceneType === 'budget_desk') {
+        svg = `
+          <svg viewBox="0 0 110 86" class="w-20 h-16 rounded-xl shrink-0 border border-amber-200 bg-amber-50" role="img" aria-label="${escapeHtml(captionText)}">
             <rect width="110" height="86" fill="#FEF9C3" />
             <polygon points="24,52 74,38 84,70 32,78" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1.8" />
             <line x1="36" y1="56" x2="68" y2="47" stroke="#94A3B8" stroke-width="1.8" />
@@ -724,121 +709,33 @@
             <path d="M46 52L37 61" stroke="#2563EB" stroke-width="3.5" stroke-linecap="round" />
           </svg>
         `;
-      }
-
-      return `
-        <svg viewBox="0 0 110 86" class="${extraClass} border border-orange-200 bg-orange-50" role="img" aria-label="${escapeHtml(captionText)}">
-          <rect width="110" height="86" fill="#FFEDD5" />
-          <rect x="10" y="12" width="20" height="44" rx="2.5" fill="#D97706" opacity="0.85" />
-          <rect x="40" y="14" width="24" height="30" rx="3" fill="#BAE6FD" stroke="#FFFFFF" stroke-width="1.8" />
-          <rect x="28" y="50" width="46" height="15" rx="5" fill="#F9A8D4" />
-          <circle cx="24" cy="36" r="6" fill="#FDBA74" />
-          <path d="M18 43h12v20H18z" fill="#F472B6" />
-          <circle cx="82" cy="34" r="6" fill="#FDBA74" />
-          <path d="M76 41h12v22H76z" fill="#FACC15" />
-          <ellipse cx="84" cy="39" rx="5" ry="3.5" fill="#22C55E" />
-        </svg>
-      `;
-    }
-
-    /**
-     * Render hình minh họa cho các khu vực bổ sung ('hero1', 'hero2', 'hero3', 'simulator', 'summary')
-     */
-    function renderSupplementalMedia() {
-      const heroConfigs = [
-        { key: 'hero1', elId: 'hero-media-1', sceneType: 'care_grandma', caption: 'Chăm sóc chu đáo' },
-        { key: 'hero2', elId: 'hero-media-2', sceneType: 'family_room', caption: 'Tổ chức gia đình' },
-        { key: 'hero3', elId: 'hero-media-3', sceneType: 'budget_desk', caption: 'Cân đối chi tiêu' }
-      ];
-
-      heroConfigs.forEach((cfg) => {
-        const el = document.getElementById(cfg.elId);
-        if (!el) return;
-        const url = (CUSTOM_IMAGES[cfg.key] || '').trim();
-        if (url) {
-          el.innerHTML = `<img src="${escapeHtml(url)}" alt="${escapeHtml(cfg.caption)}" loading="lazy" class="w-full h-full object-cover" />`;
-        } else {
-          el.innerHTML = getDefaultSvgHtml(cfg.sceneType, cfg.caption, 'w-full h-full');
-        }
-      });
-
-      const simSlot = document.getElementById('simulator-media-slot');
-      if (simSlot) {
-        const simUrl = (CUSTOM_IMAGES.simulator || '').trim();
-        if (simUrl) {
-          simSlot.innerHTML = `
-            <div class="aspect-video w-full h-44 sm:h-48 overflow-hidden rounded-xl border border-teal-200 bg-teal-50">
-              <img src="${escapeHtml(simUrl)}" alt="Mô phỏng cân bằng thu nhập - chi tiêu - lối sống" loading="lazy" class="aspect-video w-full h-44 sm:h-48 object-cover rounded-xl" />
-            </div>
-          `;
-        } else {
-          simSlot.innerHTML = `
-            <div class="flex items-center gap-3 p-2.5 rounded-xl bg-teal-50/80 border border-teal-200/80">
-              ${getDefaultSvgHtml('budget_desk', 'Mô phỏng cân bằng chi tiêu', 'w-20 h-16 rounded-xl shrink-0')}
-              <span class="text-xs font-semibold text-teal-900 leading-snug">Minh họa SGK: Lập kế hoạch chi phí</span>
-            </div>
-          `;
-        }
-      }
-
-      const summarySlot = document.getElementById('summary-media-slot');
-      if (summarySlot) {
-        const sumUrl = (CUSTOM_IMAGES.summary || '').trim();
-        if (sumUrl) {
-          summarySlot.innerHTML = `
-            <div class="aspect-video w-full h-44 sm:h-48 overflow-hidden rounded-xl border border-orange-200 bg-orange-50">
-              <img src="${escapeHtml(sumUrl)}" alt="Tổng kết đánh giá cuối chủ đề" loading="lazy" class="aspect-video w-full h-44 sm:h-48 object-cover rounded-xl" />
-            </div>
-          `;
-        } else {
-          summarySlot.innerHTML = `
-            <div class="flex items-center gap-3 p-2.5 rounded-xl bg-orange-50/80 border border-orange-200/80">
-              ${getDefaultSvgHtml('family_room', 'Tổng kết đánh giá cuối chủ đề', 'w-20 h-16 rounded-xl shrink-0')}
-              <span class="text-xs font-semibold text-orange-950 leading-snug">Minh họa SGK: Tổ ấm gắn kết</span>
-            </div>
-          `;
-        }
-      }
-    }
-
-    /**
-     * Sinh khung hình minh họa cho từng thẻ tiêu chí (1 -> 9):
-     * - Có link trong CUSTOM_IMAGES[item.id]: tự động hiển thị ảnh <img> chuẩn 16:9 (aspect-video w-full h-44 sm:h-48 object-cover rounded-xl).
-     * - Để trống '': tự động hiển thị hình minh họa SVG phong cách SGK.
-     */
-    function getCriterionIllustrationHtml(item) {
-      const customUrl = (CUSTOM_IMAGES[item.id] || '').trim();
-      if (customUrl) {
-        return `
-          <div class="rounded-xl overflow-hidden border border-stone-200 bg-stone-50">
-            <img
-              src="${escapeHtml(customUrl)}"
-              alt="${escapeHtml(item.sceneCaption)}"
-              loading="lazy"
-              class="aspect-video w-full h-44 sm:h-48 object-cover rounded-xl"
-            />
-            <div class="px-3 py-2 flex items-center justify-between gap-2">
-              <p class="text-xs font-semibold text-stone-700 leading-snug">${escapeHtml(item.sceneCaption)}</p>
-              <span class="text-[10px] font-bold uppercase tracking-wider text-stone-400 shrink-0">Minh họa</span>
-            </div>
-          </div>
+      } else {
+        svg = `
+          <svg viewBox="0 0 110 86" class="w-20 h-16 rounded-xl shrink-0 border border-orange-200 bg-orange-50" role="img" aria-label="${escapeHtml(captionText)}">
+            <rect width="110" height="86" fill="#FFEDD5" />
+            <rect x="10" y="12" width="20" height="44" rx="2.5" fill="#D97706" opacity="0.85" />
+            <rect x="40" y="14" width="24" height="30" rx="3" fill="#BAE6FD" stroke="#FFFFFF" stroke-width="1.8" />
+            <rect x="28" y="50" width="46" height="15" rx="5" fill="#F9A8D4" />
+            <circle cx="24" cy="36" r="6" fill="#FDBA74" />
+            <path d="M18 43h12v20H18z" fill="#F472B6" />
+            <circle cx="82" cy="34" r="6" fill="#FDBA74" />
+            <path d="M76 41h12v22H76z" fill="#FACC15" />
+            <ellipse cx="84" cy="39" rx="5" ry="3.5" fill="#22C55E" />
+          </svg>
         `;
       }
 
       return `
         <div class="flex items-center gap-3 p-2.5 rounded-xl bg-stone-50/90 border border-stone-200/70">
-          ${getDefaultSvgHtml(item.sceneType, item.sceneCaption, 'w-20 h-16 rounded-xl shrink-0')}
+          ${svg}
           <div class="min-w-0">
             <p class="text-[10px] font-bold uppercase tracking-wider text-stone-400">Hình minh họa SGK</p>
-            <p class="text-xs font-semibold text-stone-700 leading-snug mt-0.5">${escapeHtml(item.sceneCaption)}</p>
+            <p class="text-xs font-semibold text-stone-700 leading-snug mt-0.5">${escapeHtml(captionText)}</p>
           </div>
         </div>
       `;
     }
 
-    /**
-     * Render danh sách 9 thẻ tiêu chí
-     */
     function renderCriteriaCards() {
       const container = document.getElementById('criteria-container');
       if (!container) return;
@@ -880,9 +777,8 @@
               ${escapeHtml(item.text)}
             </h3>
 
-            ${getCriterionIllustrationHtml(item)}
+            ${getCriterionIllustrationHtml(item.id, item.sceneType, item.sceneCaption)}
 
-            <!-- Hai nút chọn Đạt / Chưa đạt -->
             <div class="grid grid-cols-2 gap-2.5 pt-1">
               <button
                 type="button"
@@ -915,7 +811,6 @@
               </div>
             ` : ''}
 
-            <!-- Minh chứng thực tế -->
             <div class="space-y-1.5 pt-1">
               <div class="flex items-center justify-between gap-2">
                 <label for="evidence-${item.id}" class="text-xs font-bold text-stone-600">Minh chứng thực tế của em</label>
@@ -940,9 +835,6 @@
       }).join('');
     }
 
-    /**
-     * Chọn mức độ Đạt / Chưa đạt cho tiêu chí
-     */
     window.setRating = function (id, value) {
       state.ratings[id] = value;
       saveState();
@@ -950,9 +842,6 @@
       updateSummaryAndReport();
     };
 
-    /**
-     * Điền nhanh minh chứng mẫu
-     */
     window.fillSampleEvidence = function (id) {
       const found = CRITERIA_DATA.find((c) => c.id === id);
       if (!found) return;
@@ -964,18 +853,12 @@
       showToast(`Đã điền gợi ý minh chứng cho Tiêu chí ${id}.`, 'info');
     };
 
-    /**
-     * Cập nhật minh chứng khi học sinh gõ
-     */
     window.updateEvidence = function (id, text) {
       state.evidences[id] = text;
       saveState();
       updateSummaryAndReport();
     };
 
-    /**
-     * Cập nhật phần Mô phỏng Cân bằng Thu nhập - Chi tiêu - Lối sống
-     */
     function updateBudgetSimulator() {
       const sim = state.simulator;
       const modeMultiplier = sim.lifestyleMode === 'frugal' ? 0.8 : sim.lifestyleMode === 'trendy' ? 1.35 : 1.0;
@@ -1038,9 +921,6 @@
       updateSummaryAndReport();
     }
 
-    /**
-     * Tính toán tổng kết & sinh nội dung báo cáo văn bản
-     */
     function buildReportText() {
       let passCount = 0;
       let failCount = 0;
@@ -1107,12 +987,8 @@
       document.getElementById('report-preview').textContent = text;
     }
 
-    /**
-     * Khởi tạo toàn bộ sự kiện khi tải trang
-     */
     function initApp() {
       loadState();
-      renderSupplementalMedia();
 
       const nameInput = document.getElementById('student-name');
       const classInput = document.getElementById('student-class');
@@ -1157,7 +1033,6 @@
         saveState();
         renderCriteriaCards();
         updateSummaryAndReport();
-        document.getElementById('submit-status-banner').classList.add('hidden');
         showToast('Đã làm mới toàn bộ lựa chọn đánh giá.', 'info');
       });
 
@@ -1205,6 +1080,7 @@
         window.print();
       });
 
+      // Nhấn Nộp bài: tự động sao chép kết quả và chuyển thẳng sang Google Form
       document.getElementById('btn-submit-evaluation').addEventListener('click', () => {
         const { text, answered } = buildReportText();
         if (answered < CRITERIA_DATA.length) {
@@ -1214,12 +1090,11 @@
         }
 
         copyTextSafe(text);
-        const banner = document.getElementById('submit-status-banner');
-        banner.classList.remove('hidden');
-        banner.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        showToast('Đã sao chép kết quả, đang chuyển sang Google Form...', 'success');
 
-        showToast('Đã sao chép kết quả và mở Google Form để em nộp bài!', 'success');
-        window.open(TEACHER_GOOGLE_FORM_URL, '_blank', 'noopener,noreferrer');
+        setTimeout(() => {
+          window.location.href = TEACHER_GOOGLE_FORM_URL;
+        }, 250);
       });
 
       renderCriteriaCards();
