@@ -1,0 +1,1859 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bài 6: Trang trí bức tường nhà bác Tùng - Motion Graphic</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Baloo 2 & Quicksand hỗ trợ tiếng Việt thân thiện -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Quicksand:wght@500;600;700&display=swap"
+    rel="stylesheet"
+  />
+
+  <!-- mp4-muxer CDN để đóng gói video H.264 + audio AAC chuẩn MP4 -->
+  <script src="https://cdn.jsdelivr.net/npm/mp4-muxer@5.1.3/build/mp4-muxer.min.js"></script>
+
+  <style>
+    body {
+      font-family: 'Quicksand', sans-serif;
+      background: linear-gradient(135deg, #fef7e8 0%, #eef6ff 55%, #f0fdf4 100%);
+      min-height: 100vh;
+    }
+    .font-display {
+      font-family: 'Baloo 2', cursive, sans-serif;
+    }
+    #video-canvas {
+      aspect-ratio: 16 / 9;
+      width: 100%;
+      height: auto;
+      display: block;
+      background: #0f172a;
+    }
+    input[type='range'].progress-bar {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 8px;
+      border-radius: 9999px;
+      background: #e2e8f0;
+      outline: none;
+      cursor: pointer;
+    }
+    input[type='range'].progress-bar::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 9999px;
+      background: #ea580c;
+      border: 2px solid #ffffff;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+      cursor: pointer;
+    }
+    input[type='range'].progress-bar::-moz-range-thumb {
+      width: 18px;
+      height: 18px;
+      border-radius: 9999px;
+      background: #ea580c;
+      border: 2px solid #ffffff;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body class="text-slate-800 antialiased py-4 px-3 sm:py-6 sm:px-6">
+  <div class="max-w-5xl mx-auto">
+    <!-- Tiêu đề -->
+    <header class="text-center mb-4">
+      <div class="inline-flex items-center gap-2 bg-amber-100 text-amber-800 px-3.5 py-1 rounded-full text-xs sm:text-sm font-bold mb-1.5 shadow-sm">
+        <span>🎬 Motion Graphic 2D</span>
+        <span>•</span>
+        <span>1280×720 • 30fps</span>
+      </div>
+      <h1 class="font-display text-2xl sm:text-3xl font-extrabold text-slate-800 tracking-tight">
+        Bài 6: Trang trí bức tường nhà bác Tùng
+      </h1>
+    </header>
+
+    <!-- Khung Video Canvas 16:9 -->
+    <main class="bg-white rounded-2xl shadow-xl border border-amber-200/80 overflow-hidden">
+      <div class="relative bg-slate-900">
+        <canvas id="video-canvas" width="1280" height="720"></canvas>
+
+        <!-- Lớp phủ trạng thái khi tạo giọng đọc hoặc xuất MP4 -->
+        <div
+          id="overlay-status"
+          class="hidden absolute inset-0 bg-slate-900/70 backdrop-blur-sm flex flex-col items-center justify-center text-white p-6 text-center z-20"
+        >
+          <div class="w-12 h-12 rounded-full border-4 border-amber-400 border-t-transparent animate-spin mb-4"></div>
+          <p id="overlay-title" class="font-display text-xl sm:text-2xl font-bold mb-1">Đang xử lý...</p>
+          <p id="overlay-sub" class="text-sm sm:text-base text-slate-200 max-w-md"></p>
+          <div id="overlay-progress-wrap" class="hidden w-64 sm:w-80 bg-slate-700 rounded-full h-3 mt-4 overflow-hidden">
+            <div id="overlay-progress-bar" class="bg-amber-400 h-full w-0 transition-all duration-150"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Thanh tiến trình, 4 phân cảnh & Trạng thái nguồn âm thanh -->
+      <div class="px-4 sm:px-6 pt-3 pb-2.5 bg-amber-50/70 border-t border-amber-100">
+        <div class="flex items-center gap-3">
+          <span id="time-current" class="text-xs sm:text-sm font-bold text-slate-600 w-11 text-right">0:00</span>
+          <input
+            id="progress-slider"
+            type="range"
+            min="0"
+            max="1000"
+            value="0"
+            class="progress-bar flex-1"
+            aria-label="Thanh tiến trình video"
+          />
+          <span id="time-total" class="text-xs sm:text-sm font-bold text-slate-600 w-11">0:27</span>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2 mt-2.5 text-xs">
+          <div class="flex flex-wrap items-center gap-1.5" id="scene-badges">
+            <span data-scene="0" class="px-2.5 py-1 rounded-full font-bold bg-orange-500 text-white transition shadow-sm cursor-pointer">Cảnh 1: Bối cảnh</span>
+            <span data-scene="1" class="px-2.5 py-1 rounded-full font-bold bg-slate-200 text-slate-600 transition cursor-pointer">Cảnh 2: Bức tường</span>
+            <span data-scene="2" class="px-2.5 py-1 rounded-full font-bold bg-slate-200 text-slate-600 transition cursor-pointer">Cảnh 3: Gạch hoa</span>
+            <span data-scene="3" class="px-2.5 py-1 rounded-full font-bold bg-slate-200 text-slate-600 transition cursor-pointer">Cảnh 4: Tóm tắt</span>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <span id="audio-source-badge" class="px-2.5 py-1 rounded-full font-bold bg-slate-200 text-slate-700">
+              🔊 Nguồn: Chưa phát
+            </span>
+            <span id="status-text" class="font-bold text-amber-800">Sẵn sàng</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bảng điều khiển tối giản cho giáo viên -->
+      <div class="p-4 sm:p-5 bg-white border-t border-slate-100 flex flex-col gap-3">
+        <div class="flex flex-col md:flex-row flex-wrap items-stretch md:items-center justify-between gap-3">
+          <!-- Chọn giọng đọc AI -->
+          <div class="flex items-center gap-1.5 bg-slate-100 p-1.5 rounded-xl self-start">
+            <span class="text-xs font-bold text-slate-500 pl-2 pr-1">Giọng đọc:</span>
+            <button
+              id="btn-voice-kore"
+              type="button"
+              class="px-3.5 py-2 rounded-lg text-sm font-bold transition bg-white text-orange-700 shadow-sm"
+            >
+              👩‍🏫 Cô giáo
+            </button>
+            <button
+              id="btn-voice-puck"
+              type="button"
+              class="px-3.5 py-2 rounded-lg text-sm font-bold transition text-slate-600 hover:text-slate-900"
+            >
+              👨‍🏫 Thầy giáo
+            </button>
+          </div>
+
+          <!-- Các nút hành động chính -->
+          <div class="flex flex-wrap items-center gap-2">
+            <button
+              id="btn-play"
+              type="button"
+              class="flex-1 sm:flex-none px-4 py-2.5 rounded-xl bg-orange-500 hover:bg-orange-600 active:scale-95 text-white font-bold text-sm shadow-md transition flex items-center justify-center gap-1.5"
+            >
+              <span>▶ Phát Video (Tự tạo giọng đọc)</span>
+            </button>
+
+            <button
+              id="btn-replay"
+              type="button"
+              class="px-3.5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 active:scale-95 text-slate-700 font-bold text-sm transition flex items-center justify-center gap-1"
+            >
+              <span>↺ Xem lại</span>
+            </button>
+
+            <button
+              id="btn-download-wav"
+              type="button"
+              disabled
+              class="px-4 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 active:scale-95 text-white font-bold text-sm shadow-md transition flex items-center justify-center gap-1.5 disabled:opacity-45 disabled:cursor-not-allowed"
+            >
+              <span>⬇ Tải âm thanh (.wav)</span>
+            </button>
+
+            <button
+              id="btn-export"
+              type="button"
+              class="flex-1 sm:flex-none px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white font-bold text-sm shadow-md transition flex items-center justify-center gap-1.5"
+            >
+              <span>⬇ Xuất Video MP4 (Chèn PowerPoint)</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Hướng dẫn ngắn gọn 2 dòng đưa lên GitHub không cần API Key -->
+        <div class="bg-sky-50 border border-sky-200/80 rounded-xl px-3.5 py-2.5 text-xs sm:text-sm text-sky-900 leading-relaxed">
+          <p><strong>💡 Đưa lên GitHub cho học sinh (0 tốn API Key):</strong> Bấm <em>Phát Video</em> trên Gemini để tạo giọng đọc, sau đó bấm <strong>⬇ Tải âm thanh (.wav)</strong> để lưu file <code class="bg-white px-1.5 py-0.5 rounded border border-sky-200 font-bold">am-thanh-bai-6.wav</code>.</p>
+          <p>Tải file HTML này (để trống <code class="bg-white px-1.5 py-0.5 rounded border border-sky-200">apiKey = ""</code>) cùng file <code class="bg-white px-1.5 py-0.5 rounded border border-sky-200 font-bold">am-thanh-bai-6.wav</code> vào cùng 1 thư mục trên GitHub — trang web sẽ tự ưu tiên phát file <code>.wav</code> mượt mà!</p>
+        </div>
+      </div>
+    </main>
+
+    <!-- Khung thông báo nhẹ (không dùng alert/confirm) -->
+    <div
+      id="toast-box"
+      class="hidden fixed bottom-5 right-5 z-50 max-w-sm bg-slate-800 text-white px-4 py-3 rounded-xl shadow-xl border border-slate-700 text-sm font-semibold flex items-center gap-2.5"
+    >
+      <span id="toast-icon">ℹ️</span>
+      <span id="toast-msg"></span>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * ============================================================================
+     * CẤU HÌNH CHUNG & KỊCH BẢN 4 PHÂN CẢNH
+     * ============================================================================
+     */
+    const apiKey = ""; // Để trống: Gemini Preview tự cấp phát; khi lên GitHub dùng file .wav cục bộ
+    const TTS_MODEL = "gemini-2.5-flash-preview-tts";
+    const LOCAL_WAV_FILE = "am-thanh-bai-6.wav";
+    const EXPORT_FILENAME = "Trang trí bức tường nhà bác Tùng.mp4";
+    const CANVAS_WIDTH = 1280;
+    const CANVAS_HEIGHT = 720;
+    const EXPORT_FPS = 30;
+
+    // CHỈ minh họa đề bài & tóm tắt, KHÔNG giải bài, KHÔNG nêu công thức hay đáp án
+    const SCENES = [
+      {
+        id: 0,
+        title: "Cảnh 1: Bối cảnh",
+        narration:
+          "Trong khu vườn nhỏ đầy nắng, bác Tùng đang đứng bên bức tường nhà mình và dự định trang trí lại bức tường bằng những viên gạch hoa thật đẹp.",
+        subtitle:
+          "Bác Tùng dự định dùng các viên gạch hoa hình vuông để trang trí một bức tường hình chữ nhật.",
+        fallbackDuration: 6.8,
+      },
+      {
+        id: 1,
+        title: "Cảnh 2: Dữ kiện bức tường",
+        narration:
+          "Bức tường hình chữ nhật cần trang trí có chiều dài sáu mét và chiều rộng ba mét.",
+        subtitle:
+          "Bức tường hình chữ nhật có chiều dài 6 m và chiều rộng 3 m.",
+        fallbackDuration: 5.5,
+      },
+      {
+        id: 2,
+        title: "Cảnh 3: Dữ kiện viên gạch hoa",
+        narration:
+          "Mỗi viên gạch hoa bác Tùng chọn có dạng hình vuông với cạnh ba mươi xăng-ti-mét. Coi diện tích mạch vữa giữa các viên gạch là không đáng kể.",
+        subtitle:
+          "Viên gạch hoa hình vuông có cạnh 30 cm (coi diện tích mạch vữa không đáng kể).",
+        fallbackDuration: 7.5,
+      },
+      {
+        id: 3,
+        title: "Cảnh 4: Tóm tắt đề bài",
+        narration:
+          "Đố các em: Câu a, tính diện tích bức tường cần trang trí. Câu b, tính số viên gạch hoa bác Tùng cần dùng nhé!",
+        subtitle:
+          "a) Tính diện tích bức tường cần trang trí.  •  b) Tính số viên gạch hoa bác Tùng cần dùng.",
+        fallbackDuration: 7.2,
+      },
+    ];
+
+    /**
+     * ============================================================================
+     * TRẠNG THÁI ỨNG DỤNG & CACHE ÂM THANH 3 LỚP
+     * ============================================================================
+     */
+    const state = {
+      selectedVoice: "Kore", // 'Kore' (Cô giáo) | 'Puck' (Thầy giáo)
+      isPlaying: false,
+      isExporting: false,
+      isLoadingAudio: false,
+      currentTime: 0,
+      totalDuration: 0,
+      sceneTimings: [],
+      audioContext: null,
+      audioSource: null,
+      playStartCtxTime: 0,
+      playStartOffset: 0,
+      rafId: null,
+      // Cache âm thanh: localWavCache dùng chung cho Lớp 1, voiceCache[voiceName] cho Lớp 2
+      localWavCache: null,
+      voiceCache: {},
+      activeAudioEntry: null, // { buffer, timings, duration, sourceType }
+      usingSpeechFallback: false,
+      lastSpokenSceneIdx: -1,
+      availableVoices: [],
+    };
+
+    function computeFallbackTimings() {
+      let cursor = 0;
+      state.sceneTimings = SCENES.map((s) => {
+        const start = cursor;
+        const end = cursor + s.fallbackDuration;
+        cursor = end;
+        return { start, end, duration: s.fallbackDuration };
+      });
+      state.totalDuration = cursor;
+    }
+    computeFallbackTimings();
+
+    // DOM Elements
+    const canvas = document.getElementById("video-canvas");
+    const ctx = canvas.getContext("2d");
+    const btnPlay = document.getElementById("btn-play");
+    const btnReplay = document.getElementById("btn-replay");
+    const btnDownloadWav = document.getElementById("btn-download-wav");
+    const btnExport = document.getElementById("btn-export");
+    const btnVoiceKore = document.getElementById("btn-voice-kore");
+    const btnVoicePuck = document.getElementById("btn-voice-puck");
+    const progressSlider = document.getElementById("progress-slider");
+    const timeCurrentEl = document.getElementById("time-current");
+    const timeTotalEl = document.getElementById("time-total");
+    const statusTextEl = document.getElementById("status-text");
+    const audioSourceBadge = document.getElementById("audio-source-badge");
+    const sceneBadges = document.querySelectorAll("#scene-badges [data-scene]");
+    const overlayStatus = document.getElementById("overlay-status");
+    const overlayTitle = document.getElementById("overlay-title");
+    const overlaySub = document.getElementById("overlay-sub");
+    const overlayProgressWrap = document.getElementById("overlay-progress-wrap");
+    const overlayProgressBar = document.getElementById("overlay-progress-bar");
+    const toastBox = document.getElementById("toast-box");
+    const toastIcon = document.getElementById("toast-icon");
+    const toastMsg = document.getElementById("toast-msg");
+
+    /**
+     * ============================================================================
+     * TIỆN ÍCH GIAO DIỆN & XỬ LÝ ÂM THANH
+     * ============================================================================
+     */
+    let toastTimer = null;
+    function showToast(message, icon = "ℹ️", duration = 3800) {
+      toastIcon.textContent = icon;
+      toastMsg.textContent = message;
+      toastBox.classList.remove("hidden");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toastBox.classList.add("hidden"), duration);
+    }
+
+    function setOverlay(visible, title = "", sub = "", progress = null) {
+      if (!visible) {
+        overlayStatus.classList.add("hidden");
+        overlayProgressWrap.classList.add("hidden");
+        return;
+      }
+      overlayTitle.textContent = title;
+      overlaySub.textContent = sub;
+      overlayStatus.classList.remove("hidden");
+      if (progress !== null) {
+        overlayProgressWrap.classList.remove("hidden");
+        overlayProgressBar.style.width = `${Math.max(0, Math.min(100, progress))}%`;
+      } else {
+        overlayProgressWrap.classList.add("hidden");
+      }
+    }
+
+    function updateAudioSourceBadge(sourceType) {
+      if (sourceType === "github_wav") {
+        audioSourceBadge.textContent = "🔊 Nguồn: GitHub .wav";
+        audioSourceBadge.className = "px-2.5 py-1 rounded-full font-bold bg-emerald-100 text-emerald-800";
+      } else if (sourceType === "gemini_ai") {
+        audioSourceBadge.textContent = "🔊 Nguồn: Gemini AI";
+        audioSourceBadge.className = "px-2.5 py-1 rounded-full font-bold bg-sky-100 text-sky-800";
+      } else if (sourceType === "browser_offline") {
+        audioSourceBadge.textContent = "🔊 Nguồn: Trình duyệt Offline";
+        audioSourceBadge.className = "px-2.5 py-1 rounded-full font-bold bg-amber-100 text-amber-800";
+      } else {
+        audioSourceBadge.textContent = "🔊 Nguồn: Chưa phát";
+        audioSourceBadge.className = "px-2.5 py-1 rounded-full font-bold bg-slate-200 text-slate-700";
+      }
+    }
+
+    function updateDownloadWavButton() {
+      btnDownloadWav.disabled = !(state.activeAudioEntry && state.activeAudioEntry.buffer);
+    }
+
+    function formatTime(sec) {
+      const s = Math.max(0, Math.floor(sec));
+      const m = Math.floor(s / 60);
+      const r = s % 60;
+      return `${m}:${r < 10 ? "0" : ""}${r}`;
+    }
+
+    function getSceneIndexAtTime(t) {
+      for (let i = 0; i < state.sceneTimings.length; i++) {
+        if (t < state.sceneTimings[i].end) return i;
+      }
+      return state.sceneTimings.length - 1;
+    }
+
+    function updateProgressUI() {
+      timeCurrentEl.textContent = formatTime(state.currentTime);
+      timeTotalEl.textContent = formatTime(state.totalDuration);
+      const ratio = state.totalDuration > 0 ? state.currentTime / state.totalDuration : 0;
+      progressSlider.value = Math.round(Math.max(0, Math.min(1, ratio)) * 1000);
+
+      const activeIdx = getSceneIndexAtTime(state.currentTime);
+      sceneBadges.forEach((badge) => {
+        const idx = Number(badge.dataset.scene);
+        if (idx === activeIdx) {
+          badge.className = "px-2.5 py-1 rounded-full font-bold bg-orange-500 text-white transition shadow-sm cursor-pointer";
+        } else {
+          badge.className = "px-2.5 py-1 rounded-full font-bold bg-slate-200 text-slate-600 transition cursor-pointer";
+        }
+      });
+    }
+
+    function getAudioContext() {
+      if (!state.audioContext) {
+        state.audioContext = new (window.AudioContext || window.webkitAudioContext)();
+      }
+      if (state.audioContext.state === "suspended") {
+        state.audioContext.resume();
+      }
+      return state.audioContext;
+    }
+
+    function base64ToArrayBuffer(base64) {
+      const binaryString = atob(base64);
+      const len = binaryString.length;
+      const bytes = new Uint8Array(len);
+      for (let i = 0; i < len; i++) {
+        bytes[i] = binaryString.charCodeAt(i);
+      }
+      return bytes.buffer;
+    }
+
+    function pcm16ToAudioBuffer(audioCtx, pcmBuffer, sampleRate = 24000) {
+      const int16 = new Int16Array(pcmBuffer);
+      const float32 = new Float32Array(int16.length);
+      for (let i = 0; i < int16.length; i++) {
+        float32[i] = int16[i] / 32768.0;
+      }
+      const audioBuffer = audioCtx.createBuffer(1, float32.length, sampleRate);
+      audioBuffer.getChannelData(0).set(float32);
+      return audioBuffer;
+    }
+
+    /**
+     * ============================================================================
+     * DÒ KHOẢNG LẶNG (SILENCE DETECTION) ĐỂ ĐỒNG BỘ 4 PHÂN CẢNH
+     * ============================================================================
+     */
+    function detectSceneTimingsFromAudio(audioBuffer) {
+      const data = audioBuffer.getChannelData(0);
+      const sr = audioBuffer.sampleRate;
+      const duration = audioBuffer.duration;
+      const numScenes = SCENES.length;
+
+      const wordCounts = SCENES.map((s) => s.narration.trim().split(/\s+/).length);
+      const totalWords = wordCounts.reduce((a, b) => a + b, 0);
+      const charCounts = SCENES.map((s) => s.narration.length);
+      const totalChars = charCounts.reduce((a, b) => a + b, 0);
+
+      const expectedBoundaries = [];
+      let accChars = 0;
+      for (let i = 0; i < numScenes - 1; i++) {
+        accChars += charCounts[i];
+        expectedBoundaries.push((accChars / totalChars) * duration);
+      }
+
+      const windowSize = Math.floor(sr * 0.03);
+      const stepSize = Math.floor(sr * 0.01);
+      const numFrames = Math.max(1, Math.floor((data.length - windowSize) / stepSize));
+      const rmsValues = new Float32Array(numFrames);
+
+      for (let i = 0; i < numFrames; i++) {
+        let sum = 0;
+        const offset = i * stepSize;
+        for (let j = 0; j < windowSize; j++) {
+          const v = data[offset + j];
+          sum += v * v;
+        }
+        rmsValues[i] = Math.sqrt(sum / windowSize);
+      }
+
+      const sortedRms = Float32Array.from(rmsValues).sort();
+      const silenceThreshold = Math.max(0.008, sortedRms[Math.floor(sortedRms.length * 0.22)] * 1.45);
+
+      const finalBoundaries = [0];
+      let lastBound = 0;
+
+      for (let b = 0; b < expectedBoundaries.length; b++) {
+        const expectedTime = expectedBoundaries[b];
+        const searchStart = Math.max(lastBound + 1.4, expectedTime - 2.2);
+        const searchEnd = Math.min(duration - 1.4, expectedTime + 2.2);
+
+        const startFrame = Math.max(0, Math.floor((searchStart * sr) / stepSize));
+        const endFrame = Math.min(numFrames - 1, Math.floor((searchEnd * sr) / stepSize));
+
+        let bestPauseCenter = -1;
+        let bestScore = -Infinity;
+        let runStart = -1;
+
+        for (let f = startFrame; f <= endFrame; f++) {
+          if (rmsValues[f] <= silenceThreshold) {
+            if (runStart === -1) runStart = f;
+          } else if (runStart !== -1) {
+            const runLen = f - runStart;
+            const runTime = ((runStart + f) * 0.5 * stepSize) / sr;
+            if (runLen >= 10) {
+              const score = runLen - Math.abs(runTime - expectedTime) * 4;
+              if (score > bestScore) {
+                bestScore = score;
+                bestPauseCenter = runTime;
+              }
+            }
+            runStart = -1;
+          }
+        }
+        if (runStart !== -1) {
+          const runLen = endFrame - runStart;
+          const runTime = ((runStart + endFrame) * 0.5 * stepSize) / sr;
+          if (runLen >= 10) {
+            const score = runLen - Math.abs(runTime - expectedTime) * 4;
+            if (score > bestScore) bestPauseCenter = runTime;
+          }
+        }
+
+        if (bestPauseCenter > lastBound + 1.2) {
+          finalBoundaries.push(bestPauseCenter);
+          lastBound = bestPauseCenter;
+        } else {
+          let accWords = 0;
+          for (let k = 0; k <= b; k++) accWords += wordCounts[k];
+          const wordRatioTime = Math.max(lastBound + 1.2, (accWords / totalWords) * duration);
+          finalBoundaries.push(Math.min(duration - 1.0, wordRatioTime));
+          lastBound = finalBoundaries[finalBoundaries.length - 1];
+        }
+      }
+
+      finalBoundaries.push(duration);
+      const timings = [];
+      for (let i = 0; i < numScenes; i++) {
+        const start = finalBoundaries[i];
+        const end = finalBoundaries[i + 1];
+        timings.push({ start, end, duration: Math.max(0.5, end - start) });
+      }
+      return timings;
+    }
+
+    /**
+     * ============================================================================
+     * HỆ THỐNG GIỌNG ĐỌC 3 LỚP (GITHUB .WAV -> GEMINI TTS 1 LẦN -> WEB SPEECH OFFLINE)
+     * ============================================================================
+     */
+    async function resolveAudio3Layers(voiceName) {
+      const audioCtx = getAudioContext();
+
+      // --- LỚP 1: Ưu tiên cao nhất file am-thanh-bai-6.wav đặt cùng thư mục (GitHub Pages) ---
+      if (state.localWavCache) {
+        applyAudioEntry(state.localWavCache);
+        return state.localWavCache;
+      }
+
+      try {
+        const wavRes = await fetch(`./${LOCAL_WAV_FILE}`, { cache: "no-store" });
+        if (wavRes.ok) {
+          const contentType = wavRes.headers.get("content-type") || "";
+          // Tránh trường hợp server trả về trang HTML 404 với status 200
+          if (!contentType.includes("text/html")) {
+            const arrayBuf = await wavRes.arrayBuffer();
+            const decodedBuffer = await audioCtx.decodeAudioData(arrayBuf);
+            const timings = detectSceneTimingsFromAudio(decodedBuffer);
+            const entry = {
+              buffer: decodedBuffer,
+              timings,
+              duration: decodedBuffer.duration,
+              sourceType: "github_wav",
+            };
+            state.localWavCache = entry;
+            applyAudioEntry(entry);
+            statusTextEl.textContent = "Đã nạp file .wav cục bộ!";
+            return entry;
+          }
+        }
+      } catch (_) {
+        // Không có file cục bộ hoặc chạy file:// -> tự động chuyển sang Lớp 2
+      }
+
+      // --- LỚP 2: Kiểm tra cache Gemini TTS theo giọng đang chọn ---
+      if (state.voiceCache[voiceName]) {
+        applyAudioEntry(state.voiceCache[voiceName]);
+        return state.voiceCache[voiceName];
+      }
+
+      // Gọi Gemini TTS ĐÚNG 1 LẦN DUY NHẤT cho toàn bộ 4 cảnh
+      state.isLoadingAudio = true;
+      statusTextEl.textContent = "Đang tạo giọng đọc AI...";
+      setOverlay(
+        true,
+        voiceName === "Kore" ? "Đang tạo giọng đọc Cô giáo..." : "Đang tạo giọng đọc Thầy giáo...",
+        "Gọi Gemini TTS 1 lần duy nhất cho cả 4 cảnh và tự động dò khoảng lặng đồng bộ."
+      );
+
+      const fullScript =
+        "Hãy đọc đoạn giới thiệu bài toán tiểu học sau bằng giọng truyền cảm, ấm áp, rõ ràng như giáo viên đang giảng bài. Giữa mỗi đoạn xuống dòng, hãy ngắt nghỉ rõ khoảng 0,8 giây:\n\n" +
+        SCENES.map((s) => s.narration).join("\n\n");
+
+      const payload = {
+        contents: [{ parts: [{ text: fullScript }] }],
+        generationConfig: {
+          responseModalities: ["AUDIO"],
+          speechConfig: {
+            voiceConfig: {
+              prebuiltVoiceConfig: { voiceName },
+            },
+          },
+        },
+        model: TTS_MODEL,
+      };
+
+      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${TTS_MODEL}:generateContent?key=${apiKey}`;
+
+      try {
+        let response = null;
+        let lastErr = null;
+        // Exponential backoff (1s, 2s, 4s)
+        for (let attempt = 0; attempt < 3; attempt++) {
+          try {
+            response = await fetch(apiUrl, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify(payload),
+            });
+            if (response.ok) break;
+            lastErr = new Error(`HTTP ${response.status}`);
+          } catch (err) {
+            lastErr = err;
+          }
+          await new Promise((r) => setTimeout(r, 1000 * Math.pow(2, attempt)));
+        }
+
+        if (!response || !response.ok) {
+          throw lastErr || new Error("Không thể kết nối Gemini TTS.");
+        }
+
+        const result = await response.json();
+        const part = result?.candidates?.[0]?.content?.parts?.[0];
+        const audioData = part?.inlineData?.data;
+        const mimeType = part?.inlineData?.mimeType || "audio/L16;rate=24000";
+
+        if (!audioData) throw new Error("Không nhận được dữ liệu âm thanh.");
+
+        const rateMatch = mimeType.match(/rate=(\d+)/);
+        const sampleRate = rateMatch ? parseInt(rateMatch[1], 10) : 24000;
+        const pcmBuf = base64ToArrayBuffer(audioData);
+        const audioBuffer = pcm16ToAudioBuffer(audioCtx, pcmBuf, sampleRate);
+        const timings = detectSceneTimingsFromAudio(audioBuffer);
+
+        const entry = {
+          buffer: audioBuffer,
+          timings,
+          duration: audioBuffer.duration,
+          sourceType: "gemini_ai",
+        };
+        state.voiceCache[voiceName] = entry;
+        applyAudioEntry(entry);
+        statusTextEl.textContent = "Đã sẵn sàng giọng đọc AI!";
+        return entry;
+      } catch (err) {
+        // --- LỚP 3: Dự phòng Web Speech API (vi-VN) Offline ---
+        console.warn("Chuyển sang Lớp 3 (Web Speech API):", err);
+        computeFallbackTimings();
+        state.activeAudioEntry = null;
+        state.usingSpeechFallback = true;
+        updateAudioSourceBadge("browser_offline");
+        updateDownloadWavButton();
+        updateProgressUI();
+        statusTextEl.textContent = "Đang dùng giọng đọc trình duyệt (Offline)";
+        showToast("Đang dùng giọng đọc trình duyệt (Offline).", "🔊", 3800);
+        return null;
+      } finally {
+        state.isLoadingAudio = false;
+        setOverlay(false);
+      }
+    }
+
+    function applyAudioEntry(entry) {
+      state.activeAudioEntry = entry;
+      state.sceneTimings = entry.timings;
+      state.totalDuration = entry.duration;
+      state.usingSpeechFallback = false;
+      updateAudioSourceBadge(entry.sourceType);
+      updateDownloadWavButton();
+      updateProgressUI();
+    }
+
+    /**
+     * ============================================================================
+     * TẢI FILE ÂM THANH (.WAV 16-BIT PCM) ĐỂ ĐƯA LÊN GITHUB
+     * ============================================================================
+     */
+    function audioBufferToWavBlob(buffer) {
+      const numChannels = 1;
+      const sampleRate = buffer.sampleRate;
+      const channelData = buffer.getChannelData(0);
+      const dataLength = channelData.length * 2;
+      const arrayBuffer = new ArrayBuffer(44 + dataLength);
+      const view = new DataView(arrayBuffer);
+
+      const writeString = (offset, str) => {
+        for (let i = 0; i < str.length; i++) {
+          view.setUint8(offset + i, str.charCodeAt(i));
+        }
+      };
+
+      writeString(0, "RIFF");
+      view.setUint32(4, 36 + dataLength, true);
+      writeString(8, "WAVE");
+      writeString(12, "fmt ");
+      view.setUint32(16, 16, true);
+      view.setUint16(20, 1, true); // PCM
+      view.setUint16(22, numChannels, true);
+      view.setUint32(24, sampleRate, true);
+      view.setUint32(28, sampleRate * numChannels * 2, true);
+      view.setUint16(32, numChannels * 2, true);
+      view.setUint16(34, 16, true);
+      writeString(36, "data");
+      view.setUint32(40, dataLength, true);
+
+      let offset = 44;
+      for (let i = 0; i < channelData.length; i++, offset += 2) {
+        const s = Math.max(-1, Math.min(1, channelData[i]));
+        view.setInt16(offset, s < 0 ? s * 0x8000 : s * 0x7fff, true);
+      }
+      return new Blob([view], { type: "audio/wav" });
+    }
+
+    function handleDownloadWav() {
+      if (!state.activeAudioEntry || !state.activeAudioEntry.buffer) {
+        showToast("Hãy bấm 'Phát Video' trước để tạo giọng đọc AI rồi tải file .wav!", "⚠️", 4000);
+        return;
+      }
+      const wavBlob = audioBufferToWavBlob(state.activeAudioEntry.buffer);
+      const url = URL.createObjectURL(wavBlob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = LOCAL_WAV_FILE;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 4000);
+      showToast(`Đã tải xuống "${LOCAL_WAV_FILE}"! Hãy upload file này cùng file HTML lên GitHub.`, "✅", 4800);
+    }
+
+    /**
+     * ============================================================================
+     * LỚP 3: WEB SPEECH API (VI-VN OFFLINE)
+     * ============================================================================
+     */
+    function loadBrowserVoices() {
+      if ("speechSynthesis" in window) {
+        state.availableVoices = window.speechSynthesis.getVoices() || [];
+      }
+    }
+    if ("speechSynthesis" in window) {
+      loadBrowserVoices();
+      window.speechSynthesis.onvoiceschanged = loadBrowserVoices;
+    }
+
+    function stopBrowserSpeech() {
+      if ("speechSynthesis" in window) {
+        try {
+          window.speechSynthesis.cancel();
+        } catch (_) {}
+      }
+      state.lastSpokenSceneIdx = -1;
+    }
+
+    function speakSceneWithBrowser(sceneIdx) {
+      if (!("speechSynthesis" in window)) return;
+      const scene = SCENES[sceneIdx];
+      if (!scene) return;
+      try {
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(scene.narration);
+        utter.lang = "vi-VN";
+        utter.rate = 0.96;
+        utter.pitch = state.selectedVoice === "Kore" ? 1.1 : 0.88;
+        const voices = state.availableVoices.length
+          ? state.availableVoices
+          : window.speechSynthesis.getVoices();
+        const viVoice =
+          voices.find((v) => v.lang && v.lang.toLowerCase().startsWith("vi")) ||
+          voices.find((v) => v.name && v.name.toLowerCase().includes("vietnam"));
+        if (viVoice) utter.voice = viVoice;
+        window.speechSynthesis.speak(utter);
+      } catch (e) {
+        console.warn("Web Speech error:", e);
+      }
+    }
+
+    /**
+     * ============================================================================
+     * ĐIỀU KHIỂN PHÁT / TẠM DỪNG / XEM LẠI
+     * ============================================================================
+     */
+    function stopAudioPlayback() {
+      if (state.audioSource) {
+        try {
+          state.audioSource.onended = null;
+          state.audioSource.stop();
+          state.audioSource.disconnect();
+        } catch (_) {}
+        state.audioSource = null;
+      }
+      stopBrowserSpeech();
+    }
+
+    function pauseVideo() {
+      state.isPlaying = false;
+      stopAudioPlayback();
+      if (state.rafId) {
+        cancelAnimationFrame(state.rafId);
+        state.rafId = null;
+      }
+      btnPlay.innerHTML = "<span>▶ Tiếp tục phát</span>";
+      statusTextEl.textContent = "Đã tạm dừng";
+    }
+
+    function startPlaybackLoop(entry) {
+      const audioCtx = getAudioContext();
+      stopAudioPlayback();
+
+      if (entry && entry.buffer) {
+        state.usingSpeechFallback = false;
+        const src = audioCtx.createBufferSource();
+        src.buffer = entry.buffer;
+        src.connect(audioCtx.destination);
+        const startOffset = Math.min(state.currentTime, Math.max(0, entry.buffer.duration - 0.05));
+        src.start(0, startOffset);
+        state.audioSource = src;
+      } else {
+        state.usingSpeechFallback = true;
+        const startSceneIdx = getSceneIndexAtTime(state.currentTime);
+        state.lastSpokenSceneIdx = startSceneIdx;
+        speakSceneWithBrowser(startSceneIdx);
+      }
+
+      state.playStartCtxTime = audioCtx.currentTime;
+      state.playStartOffset = state.currentTime;
+      state.isPlaying = true;
+      btnPlay.innerHTML = "<span>⏸ Tạm dừng</span>";
+      statusTextEl.textContent = "Đang phát...";
+
+      const tick = () => {
+        if (!state.isPlaying) return;
+        const elapsed = audioCtx.currentTime - state.playStartCtxTime;
+        state.currentTime = state.playStartOffset + elapsed;
+
+        if (state.currentTime >= state.totalDuration) {
+          state.currentTime = state.totalDuration;
+          renderSceneAtTime(state.currentTime);
+          updateProgressUI();
+          state.isPlaying = false;
+          stopAudioPlayback();
+          btnPlay.innerHTML = "<span>▶ Phát lại Video</span>";
+          statusTextEl.textContent = "Hoàn tất!";
+          return;
+        }
+
+        if (state.usingSpeechFallback) {
+          const activeIdx = getSceneIndexAtTime(state.currentTime);
+          if (activeIdx !== state.lastSpokenSceneIdx) {
+            state.lastSpokenSceneIdx = activeIdx;
+            speakSceneWithBrowser(activeIdx);
+          }
+        }
+
+        renderSceneAtTime(state.currentTime);
+        updateProgressUI();
+        state.rafId = requestAnimationFrame(tick);
+      };
+
+      state.rafId = requestAnimationFrame(tick);
+    }
+
+    async function handlePlayClick() {
+      if (state.isExporting || state.isLoadingAudio) return;
+      if (state.isPlaying) {
+        pauseVideo();
+        return;
+      }
+      if (state.currentTime >= state.totalDuration - 0.1) {
+        state.currentTime = 0;
+      }
+      const entry = await resolveAudio3Layers(state.selectedVoice);
+      startPlaybackLoop(entry);
+    }
+
+    async function handleReplayClick() {
+      if (state.isExporting || state.isLoadingAudio) return;
+      pauseVideo();
+      state.currentTime = 0;
+      renderSceneAtTime(0);
+      updateProgressUI();
+      const entry = await resolveAudio3Layers(state.selectedVoice);
+      startPlaybackLoop(entry);
+    }
+
+    function setVoice(voiceName) {
+      if (state.selectedVoice === voiceName || state.isExporting) return;
+      pauseVideo();
+      state.selectedVoice = voiceName;
+      state.currentTime = 0;
+
+      if (voiceName === "Kore") {
+        btnVoiceKore.className = "px-3.5 py-2 rounded-lg text-sm font-bold transition bg-white text-orange-700 shadow-sm";
+        btnVoicePuck.className = "px-3.5 py-2 rounded-lg text-sm font-bold transition text-slate-600 hover:text-slate-900";
+      } else {
+        btnVoicePuck.className = "px-3.5 py-2 rounded-lg text-sm font-bold transition bg-white text-orange-700 shadow-sm";
+        btnVoiceKore.className = "px-3.5 py-2 rounded-lg text-sm font-bold transition text-slate-600 hover:text-slate-900";
+      }
+
+      if (state.localWavCache) {
+        applyAudioEntry(state.localWavCache);
+        statusTextEl.textContent = "Đang ưu tiên file .wav cục bộ";
+      } else if (state.voiceCache[voiceName]) {
+        applyAudioEntry(state.voiceCache[voiceName]);
+        statusTextEl.textContent = "Đã chuyển giọng (dùng bản lưu)";
+      } else {
+        computeFallbackTimings();
+        state.activeAudioEntry = null;
+        updateDownloadWavButton();
+        statusTextEl.textContent = "Đã đổi giọng — bấm Phát để tạo";
+      }
+      btnPlay.innerHTML = "<span>▶ Phát Video (Tự tạo giọng đọc)</span>";
+      renderSceneAtTime(0);
+      updateProgressUI();
+    }
+
+    /**
+     * ============================================================================
+     * TIỆN ÍCH VẼ MOTION GRAPHIC 2D PHẲNG HIỆN ĐẠI
+     * ============================================================================
+     */
+    function clamp01(v) {
+      return Math.max(0, Math.min(1, v));
+    }
+    function easeOutCubic(t) {
+      const p = clamp01(t);
+      return 1 - Math.pow(1 - p, 3);
+    }
+    function easeOutBack(t) {
+      const p = clamp01(t);
+      const c1 = 1.70158;
+      const c3 = c1 + 1;
+      return 1 + c3 * Math.pow(p - 1, 3) + c1 * Math.pow(p - 1, 2);
+    }
+
+    function drawRoundRect(c, x, y, w, h, r) {
+      const radius = Math.min(r, w / 2, h / 2);
+      c.beginPath();
+      c.moveTo(x + radius, y);
+      c.arcTo(x + w, y, x + w, y + h, radius);
+      c.arcTo(x + w, y + h, x, y + h, radius);
+      c.arcTo(x, y + h, x, y, radius);
+      c.arcTo(x, y, x + w, y, radius);
+      c.closePath();
+    }
+
+    /**
+     * Vẽ nhân vật bác Tùng thân thiện
+     */
+    function drawBacTung(c, x, y, scale, t, pose = "point") {
+      c.save();
+      c.translate(x, y);
+      c.scale(scale, scale);
+
+      const breathe = Math.sin(t * 2.8) * 2.2;
+      const waveAngle = pose === "wave" ? Math.sin(t * 7.5) * 0.35 - 0.55 : -0.35;
+
+      // Bóng dưới chân
+      c.fillStyle = "rgba(15, 23, 42, 0.16)";
+      c.beginPath();
+      c.ellipse(0, 145, 46, 11, 0, 0, Math.PI * 2);
+      c.fill();
+
+      // Chân & giày
+      c.fillStyle = "#334155";
+      drawRoundRect(c, -26, 72, 20, 66, 8);
+      c.fill();
+      drawRoundRect(c, 6, 72, 20, 66, 8);
+      c.fill();
+
+      c.fillStyle = "#1e293b";
+      drawRoundRect(c, -32, 128, 30, 15, 7);
+      c.fill();
+      drawRoundRect(c, 2, 128, 30, 15, 7);
+      c.fill();
+
+      c.save();
+      c.translate(0, breathe);
+
+      // Thân áo
+      c.fillStyle = "#0f766e";
+      drawRoundRect(c, -35, 6, 70, 74, 18);
+      c.fill();
+
+      // Cổ áo trắng
+      c.fillStyle = "#ffffff";
+      c.beginPath();
+      c.moveTo(-14, 6);
+      c.lineTo(0, 22);
+      c.lineTo(14, 6);
+      c.closePath();
+      c.fill();
+
+      // Tay trái
+      c.save();
+      c.translate(-34, 18);
+      c.rotate(0.2 + Math.sin(t * 2) * 0.05);
+      c.fillStyle = "#0f766e";
+      drawRoundRect(c, -9, 0, 18, 54, 9);
+      c.fill();
+      c.fillStyle = "#fcd5b5";
+      c.beginPath();
+      c.arc(0, 54, 10, 0, Math.PI * 2);
+      c.fill();
+      c.restore();
+
+      // Tay phải (chỉ hoặc vẫy)
+      c.save();
+      c.translate(34, 18);
+      c.rotate(waveAngle);
+      c.fillStyle = "#0f766e";
+      drawRoundRect(c, -8, -8, 60, 18, 9);
+      c.fill();
+      c.fillStyle = "#fcd5b5";
+      c.beginPath();
+      c.arc(54, 1, 10, 0, Math.PI * 2);
+      c.fill();
+      c.restore();
+
+      // Cổ & Đầu
+      c.fillStyle = "#f4c29f";
+      drawRoundRect(c, -9, -14, 18, 22, 6);
+      c.fill();
+
+      c.fillStyle = "#fcd5b5";
+      c.beginPath();
+      c.arc(0, -46, 36, 0, Math.PI * 2);
+      c.fill();
+
+      // Tóc muối tiêu
+      c.fillStyle = "#475569";
+      c.beginPath();
+      c.arc(0, -54, 37, Math.PI, Math.PI * 2);
+      c.fill();
+
+      // Kính & Mắt
+      c.strokeStyle = "#1e293b";
+      c.lineWidth = 2.8;
+      c.beginPath();
+      c.arc(-12, -45, 9.5, 0, Math.PI * 2);
+      c.stroke();
+      c.beginPath();
+      c.arc(12, -45, 9.5, 0, Math.PI * 2);
+      c.stroke();
+      c.beginPath();
+      c.moveTo(-2.5, -45);
+      c.lineTo(2.5, -45);
+      c.stroke();
+
+      c.fillStyle = "#0f172a";
+      c.beginPath();
+      c.arc(-12, -45, 3, 0, Math.PI * 2);
+      c.arc(12, -45, 3, 0, Math.PI * 2);
+      c.fill();
+
+      // Nụ cười hiền hậu
+      c.strokeStyle = "#9a3412";
+      c.lineWidth = 3;
+      c.lineCap = "round";
+      c.beginPath();
+      c.arc(0, -32, 10, 0.15 * Math.PI, 0.85 * Math.PI);
+      c.stroke();
+
+      c.restore();
+      c.restore();
+    }
+
+    /**
+     * Vẽ viên gạch hoa hình vuông trang trí hoa văn đẹp mắt
+     */
+    function drawDecorativeTile(c, x, y, size, alpha = 1) {
+      c.save();
+      c.globalAlpha = alpha;
+      c.translate(x, y);
+
+      // Nền gạch kem sáng
+      c.fillStyle = "#fffbeb";
+      drawRoundRect(c, 0, 0, size, size, size * 0.06);
+      c.fill();
+
+      // Viền ngoài gạch
+      c.strokeStyle = "#0284c7";
+      c.lineWidth = Math.max(2, size * 0.03);
+      drawRoundRect(c, size * 0.04, size * 0.04, size * 0.92, size * 0.92, size * 0.04);
+      c.stroke();
+
+      // Hoa văn đối xứng 4 cánh xanh dương & cam ấm
+      const cx = size / 2;
+      const cy = size / 2;
+      const r = size * 0.32;
+
+      // 4 cánh chéo cam nhạt
+      c.fillStyle = "#fdba74";
+      for (let i = 0; i < 4; i++) {
+        c.save();
+        c.translate(cx, cy);
+        c.rotate((i * Math.PI) / 2 + Math.PI / 4);
+        c.beginPath();
+        c.ellipse(r * 0.55, 0, r * 0.48, r * 0.22, 0, 0, Math.PI * 2);
+        c.fill();
+        c.restore();
+      }
+
+      // 4 cánh chính xanh lam
+      c.fillStyle = "#0ea5e9";
+      for (let i = 0; i < 4; i++) {
+        c.save();
+        c.translate(cx, cy);
+        c.rotate((i * Math.PI) / 2);
+        c.beginPath();
+        c.ellipse(r * 0.62, 0, r * 0.52, r * 0.25, 0, 0, Math.PI * 2);
+        c.fill();
+        c.restore();
+      }
+
+      // Nhụy hoa vàng cam ở giữa
+      c.fillStyle = "#f59e0b";
+      c.beginPath();
+      c.arc(cx, cy, size * 0.12, 0, Math.PI * 2);
+      c.fill();
+      c.fillStyle = "#fef3c7";
+      c.beginPath();
+      c.arc(cx, cy, size * 0.055, 0, Math.PI * 2);
+      c.fill();
+
+      // 4 góc chấm tròn trang trí
+      c.fillStyle = "#0369a1";
+      const pad = size * 0.14;
+      [
+        [pad, pad],
+        [size - pad, pad],
+        [pad, size - pad],
+        [size - pad, size - pad],
+      ].forEach(([px, py]) => {
+        c.beginPath();
+        c.arc(px, py, size * 0.038, 0, Math.PI * 2);
+        c.fill();
+      });
+
+      // Khung viền ngoài cùng
+      c.strokeStyle = "#cbd5e1";
+      c.lineWidth = Math.max(1.5, size * 0.015);
+      drawRoundRect(c, 0, 0, size, size, size * 0.06);
+      c.stroke();
+
+      c.restore();
+    }
+
+    /**
+     * Vẽ đường gióng kích thước chạy động
+     */
+    function drawDimensionLine(c, x1, y1, x2, y2, label, color = "#0369a1", progress = 1, highlight = false) {
+      const p = easeOutCubic(progress);
+      if (p <= 0) return;
+
+      const curX2 = x1 + (x2 - x1) * p;
+      const curY2 = y1 + (y2 - y1) * p;
+
+      c.save();
+      c.strokeStyle = color;
+      c.fillStyle = color;
+      c.lineWidth = highlight ? 4.5 : 3.2;
+
+      c.beginPath();
+      c.moveTo(x1, y1);
+      c.lineTo(curX2, curY2);
+      c.stroke();
+
+      const isHoriz = Math.abs(y2 - y1) < 2;
+      if (isHoriz) {
+        c.beginPath();
+        c.moveTo(x1, y1 - 11);
+        c.lineTo(x1, y1 + 11);
+        c.moveTo(curX2, curY2 - 11);
+        c.lineTo(curX2, curY2 + 11);
+        c.stroke();
+      } else {
+        c.beginPath();
+        c.moveTo(x1 - 11, y1);
+        c.lineTo(x1 + 11, y1);
+        c.moveTo(curX2 - 11, curY2);
+        c.lineTo(curX2 + 11, curY2);
+        c.stroke();
+      }
+
+      if (p > 0.55) {
+        const lblAlpha = clamp01((p - 0.55) / 0.45);
+        c.globalAlpha = lblAlpha;
+        const mx = (x1 + x2) / 2;
+        const my = (y1 + y2) / 2;
+        c.font = `800 ${highlight ? 26 : 22}px "Baloo 2", sans-serif`;
+        const tw = c.measureText(label).width;
+        const padX = 14;
+        const boxH = 38;
+
+        c.fillStyle = highlight ? "#fef3c7" : "#ffffff";
+        c.strokeStyle = color;
+        c.lineWidth = 2.8;
+        drawRoundRect(c, mx - tw / 2 - padX, my - boxH / 2, tw + padX * 2, boxH, 12);
+        c.fill();
+        c.stroke();
+
+        c.fillStyle = color;
+        c.textAlign = "center";
+        c.textBaseline = "middle";
+        c.fillText(label, mx, my + 1);
+      }
+      c.restore();
+    }
+
+    /**
+     * Vẽ mây trôi nhẹ & mặt trời cho Cảnh 1
+     */
+    function drawCloud(c, x, y, scale = 1) {
+      c.save();
+      c.translate(x, y);
+      c.scale(scale, scale);
+      c.fillStyle = "rgba(255, 255, 255, 0.9)";
+      c.beginPath();
+      c.arc(0, 0, 26, 0, Math.PI * 2);
+      c.arc(28, -8, 32, 0, Math.PI * 2);
+      c.arc(60, 0, 24, 0, Math.PI * 2);
+      c.fill();
+      c.restore();
+    }
+
+    /**
+     * Vẽ thanh phụ đề tiếng Việt to, rõ ở đáy Canvas
+     */
+    function drawSubtitleBar(c, text, sceneTitle) {
+      c.save();
+      const boxW = 1150;
+      const boxH = 86;
+      const bx = (CANVAS_WIDTH - boxW) / 2;
+      const by = CANVAS_HEIGHT - boxH - 20;
+
+      c.fillStyle = "rgba(15, 23, 42, 0.85)";
+      drawRoundRect(c, bx, by, boxW, boxH, 20);
+      c.fill();
+
+      c.strokeStyle = "rgba(251, 191, 36, 0.65)";
+      c.lineWidth = 2.2;
+      drawRoundRect(c, bx, by, boxW, boxH, 20);
+      c.stroke();
+
+      // Nhãn phân cảnh
+      c.font = '700 14px "Quicksand", sans-serif';
+      const badgeW = c.measureText(sceneTitle).width + 24;
+      c.fillStyle = "#f97316";
+      drawRoundRect(c, bx + 20, by - 14, badgeW, 26, 13);
+      c.fill();
+      c.fillStyle = "#ffffff";
+      c.textAlign = "center";
+      c.textBaseline = "middle";
+      c.fillText(sceneTitle, bx + 20 + badgeW / 2, by - 1);
+
+      // Nội dung phụ đề
+      c.fillStyle = "#f8fafc";
+      c.font = '700 26px "Quicksand", sans-serif';
+      c.textAlign = "center";
+      c.textBaseline = "middle";
+
+      const maxTextW = boxW - 56;
+      const words = text.split(" ");
+      const lines = [];
+      let currentLine = "";
+
+      words.forEach((word) => {
+        const testLine = currentLine ? `${currentLine} ${word}` : word;
+        if (c.measureText(testLine).width > maxTextW && currentLine) {
+          lines.push(currentLine);
+          currentLine = word;
+        } else {
+          currentLine = testLine;
+        }
+      });
+      if (currentLine) lines.push(currentLine);
+
+      const lineHeight = 33;
+      const totalH = lines.length * lineHeight;
+      const startY = by + boxH / 2 - totalH / 2 + lineHeight / 2 + 2;
+      lines.forEach((line, i) => {
+        c.fillText(line, CANVAS_WIDTH / 2, startY + i * lineHeight);
+      });
+      c.restore();
+    }
+
+    /**
+     * ============================================================================
+     * RENDER 4 PHÂN CẢNH LÊN CANVAS 1280x720
+     * ============================================================================
+     */
+    function renderSceneAtTime(t) {
+      const sceneIdx = getSceneIndexAtTime(t);
+      const timing = state.sceneTimings[sceneIdx] || { start: 0, end: 6.5, duration: 6.5 };
+      const localT = Math.max(0, t - timing.start);
+
+      // === CẢNH 1: BỐI CẢNH NGÔI NHÀ, KHU VƯỜN, ÁNH NẮNG, MÂY TRÔI & BÁC TÙNG ===
+      if (sceneIdx === 0) {
+        // Bầu trời xanh sáng
+        const skyGrad = ctx.createLinearGradient(0, 0, 0, 500);
+        skyGrad.addColorStop(0, "#7dd3fc");
+        skyGrad.addColorStop(1, "#e0f2fe");
+        ctx.fillStyle = skyGrad;
+        ctx.fillRect(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
+
+        // Mặt trời tỏa nắng xoay nhẹ
+        ctx.save();
+        ctx.translate(1080, 115);
+        ctx.rotate(t * 0.25);
+        ctx.strokeStyle = "rgba(250, 204, 21, 0.7)";
+        ctx.lineWidth = 6;
+        ctx.lineCap = "round";
+        for (let i = 0; i < 12; i++) {
+          ctx.rotate(Math.PI / 6);
+          ctx.beginPath();
+          ctx.moveTo(56, 0);
+          ctx.lineTo(76, 0);
+          ctx.stroke();
+        }
+        ctx.fillStyle = "#fde047";
+        ctx.beginPath();
+        ctx.arc(0, 0, 44, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+        // Mây trôi nhẹ
+        drawCloud(ctx, ((t * 24 + 120) % 1420) - 100, 110, 1.0);
+        drawCloud(ctx, ((t * 18 + 640) % 1420) - 100, 155, 0.78);
+
+        // Bãi cỏ khu vườn
+        const grassGrad = ctx.createLinearGradient(0, 460, 0, CANVAS_HEIGHT);
+        grassGrad.addColorStop(0, "#4ade80");
+        grassGrad.addColorStop(1, "#16a34a");
+        ctx.fillStyle = grassGrad;
+        ctx.fillRect(0, 460, CANVAS_WIDTH, CANVAS_HEIGHT - 460);
+
+        // Ngôi nhà nhỏ xinh phía sau bên trái
+        ctx.fillStyle = "#fef3c7";
+        drawRoundRect(ctx, 75, 295, 220, 185, 10);
+        ctx.fill();
+        ctx.fillStyle = "#dc2626";
+        ctx.beginPath();
+        ctx.moveTo(55, 305);
+        ctx.lineTo(185, 210);
+        ctx.lineTo(315, 305);
+        ctx.closePath();
+        ctx.fill();
+        // Cửa chính & cửa sổ
+        ctx.fillStyle = "#92400e";
+        drawRoundRect(ctx, 115, 385, 58, 95, 8);
+        ctx.fill();
+        ctx.fillStyle = "#38bdf8";
+        ctx.strokeStyle = "#ffffff";
+        ctx.lineWidth = 4;
+        drawRoundRect(ctx, 200, 345, 56, 56, 6);
+        ctx.fill();
+        ctx.stroke();
+
+        // Bức tường nhà bác Tùng cần trang trí (nổi bật ở trung tâm - phải)
+        const wx = 435;
+        const wy = 195;
+        const ww = 560;
+        const wh = 280; // tỉ lệ 2:1 chuẩn với 6m x 3m
+        ctx.fillStyle = "rgba(15, 23, 42, 0.14)";
+        drawRoundRect(ctx, wx + 10, wy + 10, ww, wh, 10);
+        ctx.fill();
+
+        ctx.fillStyle = "#fffdf9";
+        ctx.strokeStyle = "#94a3b8";
+        ctx.lineWidth = 4;
+        drawRoundRect(ctx, wx, wy, ww, wh, 10);
+        ctx.fill();
+        ctx.stroke();
+
+        // Vài viên gạch hoa mẫu đặt sẵn ở góc tường để gợi ý trang trí
+        const tileAppear = easeOutBack(clamp01((localT - 1.2) / 0.8));
+        if (tileAppear > 0) {
+          for (let i = 0; i < 3; i++) {
+            ctx.save();
+            ctx.translate(wx + 24 + i * 52 + 24, wy + wh - 56 + 24);
+            ctx.scale(tileAppear, tileAppear);
+            drawDecorativeTile(ctx, -24, -24, 48, 1);
+            ctx.restore();
+          }
+        }
+
+        // Bụi hoa nhỏ trong vườn
+        [1055, 1120, 1185].forEach((fx, i) => {
+          ctx.fillStyle = "#15803d";
+          ctx.beginPath();
+          ctx.arc(fx, 475, 28, Math.PI, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = i % 2 === 0 ? "#f43f5e" : "#facc15";
+          ctx.beginPath();
+          ctx.arc(fx - 8, 460, 7, 0, Math.PI * 2);
+          ctx.arc(fx + 10, 464, 6, 0, Math.PI * 2);
+          ctx.fill();
+        });
+
+        // Bác Tùng đứng bên bức tường
+        drawBacTung(ctx, 355, 385, 0.96, t, "point");
+      }
+
+      // === CẢNH 2: DỮ KIỆN 1 - BỨC TƯỜNG HÌNH CHỮ NHẬT DÀI 6 m, RỘNG 3 m ===
+      else if (sceneIdx === 1) {
+        const bgGrad = ctx.createLinearGradient(0, 0, 0, CANVAS_HEIGHT);
+        bgGrad.addColorStop(0, "#fffbeb");
+        bgGrad.addColorStop(1, "#e0f2fe");
+        ctx.fillStyle = bgGrad;
+        ctx.fillRect(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
+
+        // Bức tường hình chữ nhật phóng lớn rõ nét (tỉ lệ 2:1 cho 6m x 3m)
+        const appear = easeOutBack(clamp01(localT / 0.7));
+        const ww = 660;
+        const wh = 330;
+        const wx = (CANVAS_WIDTH - ww) / 2 - 20;
+        const wy = 165;
+
+        ctx.save();
+        ctx.translate(wx + ww / 2, wy + wh / 2);
+        ctx.scale(appear, appear);
+
+        // Bóng đổ
+        ctx.fillStyle = "rgba(30, 41, 59, 0.14)";
+        drawRoundRect(ctx, -ww / 2 + 12, -wh / 2 + 12, ww, wh, 12);
+        ctx.fill();
+
+        // Thân tường
+        ctx.fillStyle = "#ffffff";
+        ctx.strokeStyle = "#0284c7";
+        ctx.lineWidth = 5;
+        drawRoundRect(ctx, -ww / 2, -wh / 2, ww, wh, 12);
+        ctx.fill();
+        ctx.stroke();
+
+        // Lưới kẻ mờ tinh tế bên trong bức tường
+        ctx.strokeStyle = "rgba(14, 165, 233, 0.12)";
+        ctx.lineWidth = 1.5;
+        for (let gx = -ww / 2 + 55; gx < ww / 2; gx += 55) {
+          ctx.beginPath();
+          ctx.moveTo(gx, -wh / 2);
+          ctx.lineTo(gx, wh / 2);
+          ctx.stroke();
+        }
+        for (let gy = -wh / 2 + 55; gy < wh / 2; gy += 55) {
+          ctx.beginPath();
+          ctx.moveTo(-ww / 2, gy);
+          ctx.lineTo(ww / 2, gy);
+          ctx.stroke();
+        }
+
+        // Nhãn giữa bức tường
+        ctx.fillStyle = "#0369a1";
+        ctx.font = '800 32px "Baloo 2", sans-serif';
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText("BỨC TƯỜNG HÌNH CHỮ NHẬT", 0, 0);
+        ctx.restore();
+
+        // Đường gióng kích thước chạy động: Chiều dài 6 m & Chiều rộng 3 m
+        const dim1Prog = clamp01((localT - 0.6) / 0.9);
+        const dim2Prog = clamp01((localT - 1.3) / 0.9);
+
+        drawDimensionLine(ctx, wx, wy - 42, wx + ww, wy - 42, "Chiều dài: 6 m", "#0369a1", dim1Prog, true);
+        drawDimensionLine(ctx, wx + ww + 58, wy, wx + ww + 58, wy + wh, "Chiều rộng: 3 m", "#ea580c", dim2Prog, true);
+      }
+
+      // === CẢNH 3: DỮ KIỆN 2 - VIÊN GẠCH HOA HÌNH VUÔNG CẠNH 30 cm ===
+      else if (sceneIdx === 2) {
+        const bgGrad = ctx.createLinearGradient(0, 0, 0, CANVAS_HEIGHT);
+        bgGrad.addColorStop(0, "#f0f9ff");
+        bgGrad.addColorStop(1, "#fef3c7");
+        ctx.fillStyle = bgGrad;
+        ctx.fillRect(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
+
+        // Phóng to viên gạch hoa hình vuông bên trái
+        const tileSize = 270;
+        const tx = 260;
+        const ty = 175;
+        const zoom = easeOutBack(clamp01(localT / 0.8));
+
+        ctx.save();
+        ctx.translate(tx + tileSize / 2, ty + tileSize / 2);
+        ctx.scale(zoom, zoom);
+        // Bóng đổ viên gạch
+        ctx.fillStyle = "rgba(15, 23, 42, 0.16)";
+        drawRoundRect(ctx, -tileSize / 2 + 12, -tileSize / 2 + 12, tileSize, tileSize, 16);
+        ctx.fill();
+        drawDecorativeTile(ctx, -tileSize / 2, -tileSize / 2, tileSize, 1);
+        ctx.restore();
+
+        // Đường gióng kích thước cạnh 30 cm chạy động & nhấp nháy
+        const dimProg = clamp01((localT - 0.6) / 0.8);
+        const pulse = 0.85 + Math.sin(t * 6) * 0.15;
+        ctx.save();
+        ctx.globalAlpha = pulse;
+        drawDimensionLine(ctx, tx, ty - 38, tx + tileSize, ty - 38, "30 cm", "#b91c1c", dimProg, true);
+        drawDimensionLine(ctx, tx + tileSize + 44, ty, tx + tileSize + 44, ty + tileSize, "30 cm", "#b91c1c", dimProg, true);
+        ctx.restore();
+
+        // Minh họa ghép sát 2x2 viên gạch bên phải + ghi chú mạch vữa không đáng kể
+        const noteAlpha = easeOutCubic(clamp01((localT - 1.4) / 0.7));
+        ctx.save();
+        ctx.globalAlpha = noteAlpha;
+
+        const gx = 770;
+        const gy = 170;
+        const mini = 92;
+        drawDecorativeTile(ctx, gx, gy, mini, 1);
+        drawDecorativeTile(ctx, gx + mini, gy, mini, 1);
+        drawDecorativeTile(ctx, gx, gy + mini, mini, 1);
+        drawDecorativeTile(ctx, gx + mini, gy + mini, mini, 1);
+
+        // Khung ghi chú trực quan
+        ctx.fillStyle = "#ffffff";
+        ctx.strokeStyle = "#f59e0b";
+        ctx.lineWidth = 3.5;
+        drawRoundRect(ctx, 685, 385, 440, 96, 18);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = "#b45309";
+        ctx.font = '800 22px "Baloo 2", sans-serif';
+        ctx.textAlign = "center";
+        ctx.fillText("✨ Gạch hoa hình vuông cạnh 30 cm", 905, 420);
+        ctx.fillStyle = "#334155";
+        ctx.font = '700 19px "Quicksand", sans-serif';
+        ctx.fillText("(Coi diện tích mạch vữa không đáng kể)", 905, 456);
+        ctx.restore();
+      }
+
+      // === CẢNH 4: TÓM TẮT ĐỀ BÀI & 2 DẤU HỎI CHẤM NẢY NHỊP NHÀNG ===
+      else {
+        const bgGrad = ctx.createLinearGradient(0, 0, 0, CANVAS_HEIGHT);
+        bgGrad.addColorStop(0, "#fefce8");
+        bgGrad.addColorStop(1, "#e0f2fe");
+        ctx.fillStyle = bgGrad;
+        ctx.fillRect(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
+
+        // Bảng tóm tắt bên trái
+        ctx.fillStyle = "#ffffff";
+        ctx.strokeStyle = "#0284c7";
+        ctx.lineWidth = 4;
+        drawRoundRect(ctx, 65, 95, 480, 470, 24);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = "#0369a1";
+        ctx.font = '800 28px "Baloo 2", sans-serif';
+        ctx.textAlign = "center";
+        ctx.fillText("📋 TÓM TẮT ĐỀ BÀI", 305, 142);
+
+        // Minh họa nhỏ bức tường
+        ctx.fillStyle = "#f0f9ff";
+        ctx.strokeStyle = "#38bdf8";
+        ctx.lineWidth = 3;
+        drawRoundRect(ctx, 105, 175, 220, 110, 10);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = "#0f172a";
+        ctx.font = '700 20px "Quicksand", sans-serif';
+        ctx.textAlign = "left";
+        ctx.fillText("Bức tường HCN:", 345, 210);
+        ctx.fillStyle = "#0369a1";
+        ctx.font = '800 22px "Baloo 2", sans-serif';
+        ctx.fillText("• Dài: 6 m", 345, 242);
+        ctx.fillText("• Rộng: 3 m", 345, 272);
+
+        // Minh họa nhỏ viên gạch hoa
+        drawDecorativeTile(ctx, 155, 335, 120, 1);
+        ctx.fillStyle = "#0f172a";
+        ctx.font = '700 20px "Quicksand", sans-serif';
+        ctx.fillText("Gạch hoa vuông:", 300, 385);
+        ctx.fillStyle = "#b91c1c";
+        ctx.font = '800 23px "Baloo 2", sans-serif';
+        ctx.fillText("• Cạnh: 30 cm", 300, 420);
+
+        ctx.fillStyle = "#64748b";
+        ctx.font = '700 17px "Quicksand", sans-serif';
+        ctx.textAlign = "center";
+        ctx.fillText("(Coi diện tích mạch vữa không đáng kể)", 305, 515);
+
+        // 2 thẻ câu hỏi với dấu ? nảy nhịp nhàng ở giữa
+        const bounceA = Math.abs(Math.sin(t * 4.8)) * 10;
+        const bounceB = Math.abs(Math.sin(t * 4.8 + 1.2)) * 10;
+
+        // Câu a
+        ctx.fillStyle = "#fffbeb";
+        ctx.strokeStyle = "#f59e0b";
+        ctx.lineWidth = 4;
+        drawRoundRect(ctx, 585, 145, 455, 145, 22);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = "#92400e";
+        ctx.font = '800 25px "Baloo 2", sans-serif';
+        ctx.textAlign = "left";
+        ctx.fillText("a) Diện tích bức tường:", 615, 198);
+
+        ctx.fillStyle = "#dc2626";
+        ctx.font = '800 44px "Baloo 2", sans-serif';
+        ctx.fillText("?", 760, 255 - bounceA);
+        ctx.fillStyle = "#0369a1";
+        ctx.font = '800 32px "Baloo 2", sans-serif';
+        ctx.fillText("m²", 805, 253);
+
+        // Câu b
+        ctx.fillStyle = "#f0fdf4";
+        ctx.strokeStyle = "#16a34a";
+        ctx.lineWidth = 4;
+        drawRoundRect(ctx, 585, 330, 455, 145, 22);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = "#166534";
+        ctx.font = '800 25px "Baloo 2", sans-serif';
+        ctx.textAlign = "left";
+        ctx.fillText("b) Số viên gạch hoa:", 615, 383);
+
+        ctx.fillStyle = "#dc2626";
+        ctx.font = '800 44px "Baloo 2", sans-serif';
+        ctx.fillText("?", 740, 440 - bounceB);
+        ctx.fillStyle = "#15803d";
+        ctx.font = '800 32px "Baloo 2", sans-serif';
+        ctx.fillText("viên", 785, 438);
+
+        // Bác Tùng vẫy tay mời học sinh suy nghĩ
+        drawBacTung(ctx, 1145, 395, 0.96, t, "wave");
+      }
+
+      // Tiêu đề nhỏ góc trên trái xuyên suốt
+      ctx.save();
+      ctx.fillStyle = "#7c2d12";
+      ctx.font = '800 22px "Baloo 2", sans-serif';
+      ctx.textAlign = "left";
+      ctx.fillText("BÀI 6: TRANG TRÍ BỨC TƯỜNG NHÀ BÁC TÙNG", 36, 42);
+      ctx.restore();
+
+      // Thanh phụ đề tiếng Việt
+      drawSubtitleBar(ctx, SCENES[sceneIdx].subtitle, SCENES[sceneIdx].title);
+    }
+
+    /**
+     * ============================================================================
+     * XUẤT VIDEO MP4 CHUẨN POWERPOINT (WebCodecs H.264 + AAC 48kHz + mp4-muxer)
+     * ============================================================================
+     */
+    async function resampleTo48kMono(audioBuffer) {
+      const targetSR = 48000;
+      const length = Math.ceil(audioBuffer.duration * targetSR);
+      const offline = new OfflineAudioContext(1, length, targetSR);
+      const src = offline.createBufferSource();
+      src.buffer = audioBuffer;
+      src.connect(offline.destination);
+      src.start(0);
+      return await offline.startRendering();
+    }
+
+    async function handleExportMP4() {
+      if (state.isExporting || state.isLoadingAudio) return;
+      pauseVideo();
+
+      if (typeof VideoEncoder === "undefined" || typeof AudioEncoder === "undefined" || typeof Mp4Muxer === "undefined") {
+        showToast("Trình duyệt không hỗ trợ WebCodecs xuất MP4. Hãy dùng Chrome/Edge mới nhất.", "❌", 5500);
+        return;
+      }
+
+      const entry = await resolveAudio3Layers(state.selectedVoice);
+      const duration = entry ? entry.duration : state.totalDuration;
+      const totalFrames = Math.ceil(duration * EXPORT_FPS);
+
+      state.isExporting = true;
+      btnExport.disabled = true;
+      btnPlay.disabled = true;
+      statusTextEl.textContent = "Đang xuất MP4...";
+      setOverlay(true, "Đang xuất Video MP4 (1280×720)...", "Vui lòng giữ nguyên tab cho đến khi tải xong.", 0);
+
+      try {
+        let audioBuffer48k = null;
+        if (entry && entry.buffer) {
+          audioBuffer48k = await resampleTo48kMono(entry.buffer);
+        }
+
+        const muxer = new Mp4Muxer.Muxer({
+          target: new Mp4Muxer.ArrayBufferTarget(),
+          video: {
+            codec: "avc",
+            width: CANVAS_WIDTH,
+            height: CANVAS_HEIGHT,
+          },
+          audio: audioBuffer48k
+            ? {
+                codec: "aac",
+                numberOfChannels: 1,
+                sampleRate: 48000,
+              }
+            : undefined,
+          fastStart: "in-memory",
+        });
+
+        const videoEncoder = new VideoEncoder({
+          output: (chunk, meta) => muxer.addVideoChunk(chunk, meta),
+          error: (e) => console.error("VideoEncoder error:", e),
+        });
+        videoEncoder.configure({
+          codec: "avc1.4d002a",
+          width: CANVAS_WIDTH,
+          height: CANVAS_HEIGHT,
+          bitrate: 4_000_000,
+          framerate: EXPORT_FPS,
+        });
+
+        if (audioBuffer48k) {
+          const audioEncoder = new AudioEncoder({
+            output: (chunk, meta) => muxer.addAudioChunk(chunk, meta),
+            error: (e) => console.error("AudioEncoder error:", e),
+          });
+          audioEncoder.configure({
+            codec: "mp4a.40.2",
+            sampleRate: 48000,
+            numberOfChannels: 1,
+            bitrate: 128_000,
+          });
+
+          const pcm = audioBuffer48k.getChannelData(0);
+          const chunkSize = 1024;
+          for (let offset = 0; offset < pcm.length; offset += chunkSize) {
+            const end = Math.min(offset + chunkSize, pcm.length);
+            const slice = pcm.subarray(offset, end);
+            const audioData = new AudioData({
+              format: "f32-planar",
+              sampleRate: 48000,
+              numberOfFrames: slice.length,
+              numberOfChannels: 1,
+              timestamp: Math.round((offset / 48000) * 1_000_000),
+              data: slice,
+            });
+            audioEncoder.encode(audioData);
+            audioData.close();
+          }
+          await audioEncoder.flush();
+          audioEncoder.close();
+        }
+
+        for (let frameIdx = 0; frameIdx < totalFrames; frameIdx++) {
+          const t = frameIdx / EXPORT_FPS;
+          renderSceneAtTime(t);
+
+          const frame = new VideoFrame(canvas, {
+            timestamp: Math.round(t * 1_000_000),
+            duration: Math.round(1_000_000 / EXPORT_FPS),
+          });
+          videoEncoder.encode(frame, { keyFrame: frameIdx % (EXPORT_FPS * 2) === 0 });
+          frame.close();
+
+          if (frameIdx % 10 === 0 || frameIdx === totalFrames - 1) {
+            const pct = Math.round(((frameIdx + 1) / totalFrames) * 100);
+            setOverlay(true, `Đang xuất Video MP4... ${pct}%`, `Khung hình ${frameIdx + 1} / ${totalFrames}`, pct);
+            await new Promise((r) => setTimeout(r, 0));
+          }
+        }
+
+        await videoEncoder.flush();
+        videoEncoder.close();
+        muxer.finalize();
+
+        const blob = new Blob([muxer.target.buffer], { type: "video/mp4" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = EXPORT_FILENAME;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 5000);
+
+        statusTextEl.textContent = "Đã tải file MP4!";
+        showToast(`Đã xuất thành công "${EXPORT_FILENAME}"!`, "✅", 4500);
+      } catch (err) {
+        console.error("Export MP4 error:", err);
+        statusTextEl.textContent = "Lỗi xuất MP4";
+        showToast("Có lỗi khi xuất MP4. Bạn vẫn có thể bấm 'Tải âm thanh (.wav)' để dùng trên GitHub!", "❌", 5500);
+      } finally {
+        state.isExporting = false;
+        btnExport.disabled = false;
+        btnPlay.disabled = false;
+        setOverlay(false);
+        renderSceneAtTime(state.currentTime);
+      }
+    }
+
+    /**
+     * ============================================================================
+     * SỰ KIỆN & KHỞI TẠO
+     * ============================================================================
+     */
+    btnPlay.addEventListener("click", handlePlayClick);
+    btnReplay.addEventListener("click", handleReplayClick);
+    btnDownloadWav.addEventListener("click", handleDownloadWav);
+    btnExport.addEventListener("click", handleExportMP4);
+    btnVoiceKore.addEventListener("click", () => setVoice("Kore"));
+    btnVoicePuck.addEventListener("click", () => setVoice("Puck"));
+
+    progressSlider.addEventListener("input", () => {
+      if (state.isExporting) return;
+      const ratio = Number(progressSlider.value) / 1000;
+      state.currentTime = ratio * state.totalDuration;
+      renderSceneAtTime(state.currentTime);
+      updateProgressUI();
+      if (state.isPlaying) {
+        startPlaybackLoop(state.activeAudioEntry);
+      }
+    });
+
+    sceneBadges.forEach((badge) => {
+      badge.addEventListener("click", () => {
+        if (state.isExporting) return;
+        const idx = Number(badge.dataset.scene);
+        if (state.sceneTimings[idx]) {
+          state.currentTime = state.sceneTimings[idx].start;
+          renderSceneAtTime(state.currentTime);
+          updateProgressUI();
+          if (state.isPlaying) {
+            startPlaybackLoop(state.activeAudioEntry);
+          }
+        }
+      });
+    });
+
+    window.addEventListener("load", () => {
+      renderSceneAtTime(0);
+      updateProgressUI();
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(() => renderSceneAtTime(state.currentTime));
+      }
+    });
+  </script>
+</body>
+</html>
